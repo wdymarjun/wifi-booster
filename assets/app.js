@@ -108,7 +108,7 @@ if (sigFooter && sigName) {
         const span = document.createElement("span");
         span.className = "sig-char";
         span.textContent = ch;
-        span.style.transitionDelay = `${0.16 + delayIdx * 0.045}s`;
+        span.style.transitionDelay = `${0.2 + delayIdx * 0.075}s`;
         delayIdx += 1;
         return span;
       })
@@ -132,9 +132,9 @@ if (sigFooter && sigName) {
 }
 
 /* --------------------------------------------------------------------------
-   Animation 4: 3D Monochrome Signal Emitter VFX Canvas (#sigVfx)
-   Projects 3D radial signal packets, tilted elliptical shockwaves, and
-   pointer-responsive depth parallax behind "ARJUN SINGH" while visible.
+   Animation 4: Slow 3D Letter-Emitted Signal VFX Canvas (#sigVfx)
+   Emits slow 3D-projected signal rays randomly from the individual letters
+   of "ARJUN SINGH" with pointer parallax and zero spherical/circular rings.
    -------------------------------------------------------------------------- */
 (() => {
   const canvas = document.getElementById("sigVfx");
@@ -152,7 +152,21 @@ if (sigFooter && sigName) {
   let targetY = 0;
 
   const particles = [];
-  const waves = [];
+  let charBoxes = [];
+
+  function measureChars() {
+    const fRect = sigFooter.getBoundingClientRect();
+    const chars = sigFooter.querySelectorAll(".sig-char");
+    charBoxes = Array.from(chars).map((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - fRect.left,
+        y: r.top - fRect.top,
+        w: Math.max(8, r.width),
+        h: Math.max(16, r.height)
+      };
+    });
+  }
 
   function resize() {
     const rect = sigFooter.getBoundingClientRect();
@@ -162,41 +176,46 @@ if (sigFooter && sigName) {
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    measureChars();
   }
 
-  function spawnParticle(burst = false) {
-    const angle = Math.random() * Math.PI * 2;
-    const tilt = (Math.random() - 0.5) * 0.85;
-    const speed = burst ? 2.4 + Math.random() * 3.8 : 0.9 + Math.random() * 1.9;
-    return {
-      x: 0,
-      y: 0,
-      z: burst ? 0.12 : 0.25 + Math.random() * 0.4,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed * 0.58 + tilt * 0.6,
-      vz: 0.008 + Math.random() * 0.015,
-      len: burst ? 18 + Math.random() * 26 : 9 + Math.random() * 14,
-      alpha: burst ? 0.75 : 0.32 + Math.random() * 0.35,
+  function spawnParticle(initial = false) {
+    if (!charBoxes.length) measureChars();
+    const box = charBoxes.length
+      ? charBoxes[Math.floor(Math.random() * charBoxes.length)]
+      : { x: width * 0.35, y: height * 0.45, w: width * 0.3, h: 48 };
+
+    const ox = box.x + Math.random() * box.w;
+    const oy = box.y + Math.random() * box.h;
+
+    // Bias slightly outward from the text center while staying organic across all angles
+    const dxCenter = ox - width * 0.5;
+    const dyCenter = oy - height * 0.48;
+    const outAngle = Math.atan2(dyCenter, dxCenter) + (Math.random() - 0.5) * 1.9;
+    const speed = 0.25 + Math.random() * 0.52;
+
+    const p = {
+      ox,
+      oy,
+      dx: 0,
+      dy: 0,
+      z: 0.05 + Math.random() * 0.2,
+      vx: Math.cos(outAngle) * speed,
+      vy: Math.sin(outAngle) * speed * 0.72 - 0.08,
+      vz: 0.0022 + Math.random() * 0.0045,
+      len: 10 + Math.random() * 14,
+      alpha: 0.22 + Math.random() * 0.32,
       life: 0,
-      maxLife: burst ? 65 + Math.random() * 40 : 80 + Math.random() * 70
+      maxLife: 165 + Math.random() * 110
     };
-  }
 
-  function spawnWave(strong = false) {
-    waves.push({
-      radius: 12,
-      speed: strong ? 5.2 : 2.6,
-      alpha: strong ? 0.55 : 0.28,
-      maxRadius: Math.max(width, height) * 0.58
-    });
-  }
-
-  for (let i = 0; i < 48; i += 1) {
-    const p = spawnParticle(false);
-    p.life = Math.random() * p.maxLife;
-    p.x = p.vx * p.life * 0.9;
-    p.y = p.vy * p.life * 0.9;
-    particles.push(p);
+    if (initial) {
+      p.life = Math.random() * p.maxLife;
+      p.dx = p.vx * p.life;
+      p.dy = p.vy * p.life;
+      p.z += p.vz * p.life;
+    }
+    return p;
   }
 
   sigFooter.addEventListener(
@@ -205,8 +224,8 @@ if (sigFooter && sigName) {
       const rect = sigFooter.getBoundingClientRect();
       targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      sigFooter.style.setProperty("--sig-rx", `${(-targetY * 4.5).toFixed(2)}deg`);
-      sigFooter.style.setProperty("--sig-ry", `${(targetX * 5.5).toFixed(2)}deg`);
+      sigFooter.style.setProperty("--sig-rx", `${(-targetY * 3.5).toFixed(2)}deg`);
+      sigFooter.style.setProperty("--sig-ry", `${(targetX * 4.5).toFixed(2)}deg`);
     },
     { passive: true }
   );
@@ -225,42 +244,21 @@ if (sigFooter && sigName) {
       return;
     }
     frameCount += 1;
-    pointerX += (targetX - pointerX) * 0.06;
-    pointerY += (targetY - pointerY) * 0.06;
+    if (frameCount % 24 === 0) measureChars();
+    pointerX += (targetX - pointerX) * 0.04;
+    pointerY += (targetY - pointerY) * 0.04;
 
     ctx.clearRect(0, 0, width, height);
-    const cx = width * 0.5 + pointerX * 26;
-    const cy = height * 0.49 + pointerY * 14;
 
-    if (frameCount % 68 === 0) spawnWave(false);
-
-    // Draw 3D-tilted monochrome elliptical signal waves
-    for (let i = waves.length - 1; i >= 0; i -= 1) {
-      const w = waves[i];
-      w.radius += w.speed;
-      const progress = w.radius / w.maxRadius;
-      const alpha = Math.max(0, w.alpha * (1 - progress));
-      if (progress >= 1 || alpha <= 0.005) {
-        waves.splice(i, 1);
-        continue;
-      }
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(pointerX * 0.08);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, w.radius, w.radius * 0.38, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(245, 245, 247, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-      ctx.restore();
+    if (particles.length < 44) {
+      particles.push(spawnParticle(false));
     }
 
-    // Draw 3D-projected radial signal streaks & nodes
     for (let i = 0; i < particles.length; i += 1) {
       const p = particles[i];
       p.life += 1;
-      p.x += p.vx;
-      p.y += p.vy;
+      p.dx += p.vx;
+      p.dy += p.vy;
       p.z += p.vz;
 
       if (p.life >= p.maxLife) {
@@ -268,14 +266,14 @@ if (sigFooter && sigName) {
         continue;
       }
 
-      const perspective = 1 / Math.max(0.25, 1.3 - p.z * 0.45);
-      const sx = cx + p.x * perspective;
-      const sy = cy + p.y * perspective;
+      const perspective = 1 / Math.max(0.28, 1.25 - p.z * 0.42);
+      const sx = p.ox + p.dx * perspective + pointerX * p.z * 26;
+      const sy = p.oy + p.dy * perspective + pointerY * p.z * 16;
       const norm = Math.hypot(p.vx, p.vy) || 1;
       const tx = sx - (p.vx / norm) * p.len * perspective;
       const ty = sy - (p.vy / norm) * p.len * perspective;
 
-      const fadeIn = Math.min(1, p.life / 12);
+      const fadeIn = Math.min(1, p.life / 42);
       const fadeOut = Math.max(0, 1 - p.life / p.maxLife);
       const alpha = p.alpha * fadeIn * fadeOut;
 
@@ -283,12 +281,12 @@ if (sigFooter && sigName) {
       ctx.moveTo(tx, ty);
       ctx.lineTo(sx, sy);
       ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = Math.min(2, 0.7 * perspective);
+      ctx.lineWidth = Math.min(1.6, 0.55 * perspective);
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(sx, sy, Math.min(2.2, 0.9 * perspective), 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha * 1.4).toFixed(3)})`;
+      ctx.arc(sx, sy, Math.min(1.7, 0.65 * perspective), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.85, alpha * 1.25).toFixed(3)})`;
       ctx.fill();
     }
 
@@ -299,11 +297,11 @@ if (sigFooter && sigName) {
     active = isVisible;
     if (active) {
       resize();
-      spawnWave(true);
-      for (let i = 0; i < 18; i += 1) {
-        particles.push(spawnParticle(true));
-        if (particles.length > 76) particles.shift();
+      if (particles.length === 0) {
+        for (let i = 0; i < 42; i += 1) particles.push(spawnParticle(true));
       }
+      // Re-measure letter coordinates once the 3D settle animation finishes
+      setTimeout(measureChars, 900);
       if (!rafId) rafId = requestAnimationFrame(render);
     }
   };

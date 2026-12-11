@@ -626,51 +626,6 @@ th {
   pointer-events: none;
 }
 
-/* 3D perspective concentric signal rings radiating behind ARJUN SINGH */
-.sig-rings {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(760px, 95vw);
-  height: min(760px, 95vw);
-  transform: translate(-50%, -50%) rotateX(68deg);
-  transform-style: preserve-3d;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.sig-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.36);
-  opacity: 0;
-  transform: scale(0.18);
-  will-change: transform, opacity;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .closing-signature.in .sig-ring {
-    animation: sig-ring-pulse 4.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-  }
-  .closing-signature.in .sig-ring:nth-child(2) { animation-delay: 1.6s; }
-  .closing-signature.in .sig-ring:nth-child(3) { animation-delay: 3.2s; }
-
-  @keyframes sig-ring-pulse {
-    0% {
-      opacity: 0;
-      transform: scale(0.12) translateZ(0px);
-    }
-    18% {
-      opacity: 0.45;
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.25) translateZ(90px);
-    }
-  }
-}
-
 .sig-inner {
   position: relative;
   z-index: 2;
@@ -754,9 +709,9 @@ th {
     transform: translateY(72px) scale(0.9) rotateX(28deg);
     filter: blur(16px);
     transition:
-      opacity 1.05s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 1.2s cubic-bezier(0.16, 1, 0.3, 1),
-      filter 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity 1.6s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 1.85s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 1.7s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .closing-signature.js-sig-ready .sig-meta {
