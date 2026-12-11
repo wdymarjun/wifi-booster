@@ -126,9 +126,113 @@ if (sigFooter && sigName) {
 }
 
 /* --------------------------------------------------------------------------
-   Live API & Interactive Controls
+   Live API & Interactive Cloud Preview Fallback
+   - Uses real local Python backend when running at 127.0.0.1:8765.
+   - Falls back smoothly to interactive simulation when hosted statically
+     (e.g. on Vercel) so visitors can explore all telemetry & controls.
    -------------------------------------------------------------------------- */
 let formLoaded = false;
+let cloudPreview = false;
+
+const demoState = {
+  config: {
+    mode: "auto",
+    aggressiveness: "balanced",
+    dns_preset: "cloudflare",
+    custom_dns_servers: ["1.1.1.1", "1.0.0.1"],
+    thresholds: {
+      ping_bad_ms: 85, ping_good_ms: 55, jitter_bad_ms: 25,
+      packet_loss_bad_pct: 3, wifi_signal_bad_pct: 45,
+      bad_streak_to_boost: 2, good_streak_to_restore: 4, check_interval_sec: 3
+    },
+    boost_options: {
+      pause_windows_updates: true, firewall_block_hogs: true, qos_dscp_priority: true,
+      disable_wifi_background_scan: true, max_wifi_performance_power: true,
+      adjust_process_priority: true, unlock_multimedia_throttling: true,
+      tcp_low_latency_tuning: true, tcp_anti_bufferbloat_autotune: false, switch_fast_dns: false
+    },
+    gaming_apps: ["VALORANT-Win64-Shipping.exe", "cs2.exe", "GTA5.exe", "Minecraft.exe"],
+    video_apps: ["Discord.exe", "obs64.exe", "zoom.exe", "chrome.exe"],
+    background_hogs: ["OneDrive.exe", "qbittorrent.exe", "GoogleUpdate.exe", "msedgeupdate.exe"],
+    manual_blocked_apps: [],
+    whitelist_apps: ["steam.exe", "RiotClientServices.exe", "vgc.exe", "svchost.exe"]
+  },
+  boost: {
+    active: false, profile: "none", aggressiveness: "balanced", is_admin: true,
+    blocked_apps: [], prioritized_apps: [], paused_services: [],
+    wifi_scan_disabled: false, wifi_max_perf: false, multimedia_unthrottled: false,
+    tcp_tuned: false, dns_overridden: [], boost_activations: 2, total_boost_seconds: 48.5,
+    actions_log: [
+      "[02:30:12] Cloud Preview active — run Start-WiFiBoost.bat locally for real Windows control",
+      "[02:28:40] Normal mode restored — all system tweaks & blocks cleared",
+      "[02:27:51] QoS DSCP 46 prioritized: VALORANT-Win64-Shipping.exe"
+    ]
+  },
+  history: [],
+  last_speed_check: { ok: true, download_mbps: 142.6, bufferbloat_grade: "A", idle_ping_ms: 19.4, loaded_ping_ms: 26.8, bloat_delta_ms: 7.4 },
+  last_dns_benchmark: [
+    { preset: "cloudflare", label: "Cloudflare", ip: "1.1.1.1", latency_ms: 14.2 },
+    { preset: "google", label: "Google", ip: "8.8.8.8", latency_ms: 18.6 },
+    { preset: "quad9", label: "Quad9", ip: "9.9.9.9", latency_ms: 24.1 },
+    { preset: "opendns", label: "OpenDNS", ip: "208.67.222.222", latency_ms: 29.8 }
+  ]
+};
+
+function demoTick() {
+  const boostOn = demoState.config.mode === "gaming" || demoState.config.mode === "video";
+  const basePing = boostOn ? 18 + Math.random() * 7 : 26 + Math.random() * 14;
+  const ping = Number(basePing.toFixed(1));
+  const gw = Number((2.2 + Math.random() * 2.1).toFixed(1));
+  const jitter = Number((boostOn ? 1.4 + Math.random() * 2.1 : 3.2 + Math.random() * 4.5).toFixed(1));
+  demoState.history.push({ ts: Date.now() / 1000, ping_ms: ping, gateway_ping_ms: gw, jitter_ms: jitter, rx_mbps: 18.4, tx_mbps: 4.2, quality: "good" });
+  if (demoState.history.length > 40) demoState.history.shift();
+
+  demoState.boost.active = boostOn;
+  demoState.boost.profile = boostOn ? demoState.config.mode : "none";
+  demoState.boost.aggressiveness = demoState.config.aggressiveness;
+  demoState.boost.prioritized_apps = boostOn
+    ? (demoState.config.mode === "gaming" ? ["VALORANT-Win64-Shipping.exe"] : ["Discord.exe", "obs64.exe"])
+    : [];
+  demoState.boost.blocked_apps = boostOn && demoState.config.aggressiveness !== "gentle"
+    ? ["OneDrive.exe", "GoogleUpdate.exe"]
+    : [];
+  demoState.boost.paused_services = boostOn ? ["BITS", "DoSvc"] : [];
+  demoState.boost.wifi_scan_disabled = boostOn && demoState.config.boost_options.disable_wifi_background_scan;
+  demoState.boost.wifi_max_perf = boostOn && demoState.config.boost_options.max_wifi_performance_power;
+  demoState.boost.multimedia_unthrottled = boostOn && demoState.config.boost_options.unlock_multimedia_throttling;
+  demoState.boost.tcp_tuned = boostOn && demoState.config.boost_options.tcp_low_latency_tuning;
+
+  const pings = demoState.history.map((h) => h.ping_ms);
+  const sorted = [...pings].sort((a, b) => a - b);
+  return {
+    latest_sample: {
+      ping_ms: ping, gateway_ip: "192.168.1.1", gateway_ping_ms: gw, jitter_ms: jitter,
+      packet_loss_pct: 0, rx_mbps: Number((12 + Math.random() * 14).toFixed(2)), tx_mbps: 3.4,
+      quality: "good", bottleneck: "Healthy (Cloud Preview)", reason: "Simulated preview — run locally for live NIC control",
+      wifi: { interface: "Wi-Fi", connected: true, ssid: "Wi-Fi 6 Preview", band: "5 GHz", signal_pct: 94, rx_link_mbps: 866.7 }
+    },
+    history: demoState.history,
+    stats: {
+      ping_min: sorted[0], ping_avg: Number((pings.reduce((a, b) => a + b, 0) / pings.length).toFixed(1)),
+      ping_p95: sorted[Math.max(0, Math.floor(sorted.length * 0.95) - 1)], ping_max: sorted[sorted.length - 1]
+    },
+    detection: {
+      foreground_name: demoState.config.mode === "video" ? "Discord.exe" : "VALORANT-Win64-Shipping.exe",
+      recommended_profile: demoState.config.mode === "video" ? "video" : "gaming",
+      gaming_apps: [{ name: "VALORANT-Win64-Shipping.exe", category: "gaming", tcp_conns: 4, udp_conns: 8, is_foreground: true, is_whitelisted: false }],
+      video_apps: [{ name: "Discord.exe", category: "video", tcp_conns: 3, udp_conns: 5, is_foreground: false, is_whitelisted: false }],
+      background_hogs: [
+        { name: "OneDrive.exe", category: "hog", tcp_conns: 3, udp_conns: 0, is_foreground: false, is_whitelisted: false },
+        { name: "GoogleUpdate.exe", category: "hog", tcp_conns: 1, udp_conns: 0, is_foreground: false, is_whitelisted: false }
+      ],
+      other_network_apps: [{ name: "steam.exe", category: "other", tcp_conns: 5, udp_conns: 2, is_foreground: false, is_whitelisted: true }]
+    },
+    boost: demoState.boost,
+    config: demoState.config,
+    last_speed_check: demoState.last_speed_check,
+    last_dns_benchmark: demoState.last_dns_benchmark
+  };
+}
 
 const TOGGLE_DEFS = [
   ["firewall_block_hogs", "Windows Firewall Hog Blocking", "Outbound block rules for background hogs during Boost"],
@@ -144,9 +248,22 @@ const TOGGLE_DEFS = [
 ];
 
 async function api(path, method = "GET", body = null) {
+  if (cloudPreview) {
+    if (path === "/api/state") return demoTick();
+    if (path === "/api/mode") { demoState.config.mode = body.mode; demoState.boost.actions_log.unshift(`[Preview] Mode set to ${body.mode.toUpperCase()}`); return { ok: true }; }
+    if (path === "/api/aggressiveness") { demoState.config.aggressiveness = body.level; demoState.boost.actions_log.unshift(`[Preview] Level set to ${body.level.toUpperCase()}`); return { ok: true }; }
+    if (path === "/api/boost_options") { Object.assign(demoState.config.boost_options, body); return { ok: true }; }
+    if (path === "/api/restore") { demoState.config.mode = "normal"; demoState.boost.actions_log.unshift("[Preview] Restored normal state"); return { ok: true }; }
+    if (path === "/api/dns/config") { demoState.config.dns_preset = body.preset; return { ok: true }; }
+    return { ok: true };
+  }
   const opts = { method, headers: { "Content-Type": "application/json" } };
   if (body !== null) opts.body = JSON.stringify(body);
   const res = await fetch(path, opts);
+  const ct = res.headers.get("content-type") || "";
+  if (!res.ok || !ct.includes("application/json")) {
+    throw new Error("Local API unavailable");
+  }
   return await res.json();
 }
 
@@ -257,7 +374,9 @@ async function refresh() {
     const stats = data.stats;
 
     document.getElementById("adminBanner").style.display = boost.is_admin ? "none" : "block";
-    document.getElementById("navAdmin").textContent = boost.is_admin ? "Admin Ready" : "Limited Mode";
+    document.getElementById("navAdmin").textContent = cloudPreview
+      ? "Cloud Preview"
+      : boost.is_admin ? "Admin Ready" : "Limited Mode";
 
     const modeMap = { auto: "btnAuto", gaming: "btnGaming", video: "btnVideo", normal: "btnNormal" };
     Object.entries(modeMap).forEach(([m, id]) => {
@@ -384,6 +503,11 @@ async function refresh() {
       ? boost.actions_log.map((l) => `<div>${l}</div>`).join("")
       : "Monitoring initialized. Waiting for events.";
   } catch (err) {
+    if (!cloudPreview) {
+      cloudPreview = true;
+      await refresh();
+      return;
+    }
     console.error(err);
   }
 }
