@@ -193,9 +193,9 @@ function drawChart(history, badThreshold) {
   const threshY = h - pad - (Math.min(badThreshold, maxVal) / maxVal) * (h - pad * 2);
   svg.innerHTML = `
     <line x1="${pad}" y1="${threshY.toFixed(1)}" x2="${w - pad}" y2="${threshY.toFixed(1)}"
-          stroke="rgba(245,245,247,0.28)" stroke-dasharray="4 4" stroke-width="1.25" />
+          stroke="rgba(255,255,255,0.22)" stroke-dasharray="4 4" stroke-width="1.25" />
     <polyline fill="none" stroke="#86868b" stroke-width="2" points="${toPts(gws)}" />
-    <polyline fill="none" stroke="#4da3ff" stroke-width="2.5" points="${toPts(pings)}" />
+    <polyline fill="none" stroke="#ffffff" stroke-width="2.5" points="${toPts(pings)}" />
   `;
 }
 

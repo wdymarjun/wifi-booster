@@ -37,7 +37,7 @@
     Running without Administrator privileges. Launch <strong>Start-WiFiBoost.bat</strong> as Administrator to enable Windows Firewall blocking, QoS DSCP, Wi-Fi scan lock, TCP tuning, and DNS override.
   </div>
 
-  <!-- 1. HERO WITH AMBIENT BLURRED BACKGROUND + FOREGROUND STUDIO MEDIA -->
+  <!-- 1. HERO -->
   <section id="top" class="hero has-bg">
     <div class="bg-stage" aria-hidden="true">
       <div class="bg-stage-inner">
@@ -59,11 +59,11 @@
       </div>
     </div>
     <div class="hero-media-wrap reveal-media">
-      <img class="hero-media" src="/assets/images/hero-network.webp" alt="Minimalist dark optical waveguide representing prioritized Wi-Fi bandwidth" />
+      <img class="hero-media" src="/assets/images/hero-network.webp" alt="Wi-Fi Boost Guard network signal showcase" />
     </div>
   </section>
 
-  <!-- 2. HIGHLIGHTS (Horizontal Scroll-Snap Gallery) -->
+  <!-- 2. HIGHLIGHTS (Horizontal Scroll-Snap Editorial Showcase — No Boxed Cards) -->
   <section id="highlights">
     <div class="section-head reveal">
       <p class="eyebrow">Highlights</p>
@@ -71,8 +71,8 @@
     </div>
 
     <div class="gallery">
-      <article class="gallery-card">
-        <img src="/assets/images/card-gaming.webp" loading="lazy" alt="Single electric-blue packet beam representing low-latency gaming traffic" />
+      <article class="gallery-item">
+        <img class="gallery-media" src="/assets/images/card-gaming.webp" loading="lazy" alt="Low-latency gaming packet prioritization" />
         <div class="gallery-body">
           <p class="eyebrow">Gaming Priority</p>
           <h3 class="title">DSCP 46 fast lane for competitive matches.</h3>
@@ -83,8 +83,8 @@
         </div>
       </article>
 
-      <article class="gallery-card">
-        <img src="/assets/images/card-video.webp" loading="lazy" alt="Precision optical lens with smooth harmonic blue ring for video streaming" />
+      <article class="gallery-item">
+        <img class="gallery-media" src="/assets/images/card-video.webp" loading="lazy" alt="Video call and stream prioritization" />
         <div class="gallery-body">
           <p class="eyebrow">Video &amp; Calls</p>
           <h3 class="title">Smooth streams without background jitter.</h3>
@@ -95,8 +95,8 @@
         </div>
       </article>
 
-      <article class="gallery-card">
-        <img src="/assets/images/card-lockdown.webp" loading="lazy" alt="Architectural obsidian louvers filtering scattered noise into one clean beam" />
+      <article class="gallery-item">
+        <img class="gallery-media" src="/assets/images/card-lockdown.webp" loading="lazy" alt="Strict traffic isolation and firewall filtering" />
         <div class="gallery-body">
           <p class="eyebrow">Strict Lockdown</p>
           <h3 class="title">Silence background hogs in one click.</h3>
@@ -107,8 +107,8 @@
         </div>
       </article>
 
-      <article class="gallery-card">
-        <img src="/assets/images/bg-telemetry.webp" loading="lazy" alt="Optical fiber light filaments representing dual-hop network diagnostics" />
+      <article class="gallery-item">
+        <img class="gallery-media" src="/assets/images/bg-telemetry.webp" loading="lazy" alt="Dual-hop gateway and internet diagnostics" />
         <div class="gallery-body">
           <p class="eyebrow">Dual-Hop Probe</p>
           <h3 class="title">Separate Wi-Fi lag from ISP drops.</h3>
@@ -123,7 +123,7 @@
 
   <!-- 3. PINNED SIGNAL STORY -->
   <section id="signal" class="pin">
-    <img class="pin-media" src="/assets/images/pinned-signal.webp" loading="lazy" alt="Macro dark aluminum RF waveguide catching subtle blue rim light" />
+    <img class="pin-media" src="/assets/images/pinned-signal.webp" loading="lazy" alt="Precision signal architecture" />
     <div class="pin-copy">
       <p class="reveal">Every background sync steals your ping.</p>
       <p class="reveal">Dual-hop probes separate router congestion from ISP lag.</p>
@@ -131,7 +131,7 @@
     </div>
   </section>
 
-  <!-- 4. WORD-BY-WORD INTRO + STAT CALLOUTS -->
+  <!-- 4. WORD-BY-WORD INTRO + HAIRLINE STAT STRIP -->
   <section class="narrative">
     <div class="text-col">
       <p class="eyebrow reveal">Live Diagnostics</p>
@@ -139,18 +139,18 @@
         When bandwidth drops on a shared wireless link, background updaters and cloud drives compete with every frame you play or stream. Wi-Fi Boost Guard watches your router hop and internet latency every few seconds, clears congestion automatically, and restores Windows cleanly the moment stability returns.
       </p>
 
-      <div class="stats-grid reveal">
-        <div class="stat-card">
+      <div class="stats-strip reveal">
+        <div class="stat-item">
           <p class="eyebrow">Internet Ping</p>
           <div id="statPing" class="stat-num">--<sup>1</sup></div>
           <p id="statPingSub" class="muted-copy" style="font-size:0.875rem;margin:0;">Waiting for telemetry sample</p>
         </div>
-        <div class="stat-card">
+        <div class="stat-item">
           <p class="eyebrow">Router Hop</p>
           <div id="statGw" class="stat-num">--<sup>2</sup></div>
           <p id="statGwSub" class="muted-copy" style="font-size:0.875rem;margin:0;">Default gateway probe</p>
         </div>
-        <div class="stat-card">
+        <div class="stat-item">
           <p class="eyebrow">Wi-Fi Link</p>
           <div id="statWifi" class="stat-num">--<sup>3</sup></div>
           <p id="statWifiSub" class="muted-copy" style="font-size:0.875rem;margin:0;">Signal &amp; throughput</p>
@@ -165,7 +165,7 @@
     </div>
   </section>
 
-  <!-- 5. LIVE TELEMETRY & COMMAND DECK (WITH BLURRED OPTICAL BACKDROP) -->
+  <!-- 5. LIVE TELEMETRY & COMMAND DECK -->
   <section id="telemetry" class="has-bg">
     <div class="bg-stage" aria-hidden="true">
       <div class="bg-stage-inner">
@@ -180,7 +180,7 @@
         <h2 class="headline">Direct every packet from one surface.</h2>
       </div>
 
-      <div class="surface-card reveal" style="margin-bottom:var(--gap);">
+      <div class="band reveal">
         <p class="eyebrow">Operating Mode &amp; Aggressiveness</p>
         <div class="control-row">
           <button id="btnAuto" class="btn" onclick="setMode('auto')">Auto Detect</button>
@@ -196,11 +196,11 @@
           <button class="btn sm" onclick="flushDns()">Flush DNS</button>
           <button class="btn sm" onclick="restoreAll()">Emergency Restore</button>
         </div>
-        <p id="speedOut" class="muted-copy" style="margin-top:1rem;font-size:0.9rem;">Run Speed + Bufferbloat to grade idle vs. loaded latency.</p>
+        <p id="speedOut" class="muted-copy" style="margin-top:1.1rem;font-size:0.9rem;">Run Speed + Bufferbloat to grade idle vs. loaded latency.</p>
       </div>
 
-      <div class="deck-grid">
-        <div class="surface-card reveal">
+      <div class="split-grid" style="margin-top:2rem;">
+        <div class="band reveal">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;">
             <p class="eyebrow" style="margin:0;">Dual-Hop Latency History</p>
             <span id="statsLine" style="font-size:0.78rem;color:var(--muted);">min -- · avg -- · p95 -- · max --</span>
@@ -208,10 +208,10 @@
           <div class="chart-box">
             <svg id="pingChart" class="spark" viewBox="0 0 640 180" preserveAspectRatio="none"></svg>
           </div>
-          <p class="muted-copy" style="font-size:0.78rem;margin:0.5rem 0 0;">Blue: Internet RTT · Muted: Local Router Hop</p>
+          <p class="muted-copy" style="font-size:0.78rem;margin:0.5rem 0 0;">Bright line: Internet RTT · Muted line: Local Router Hop</p>
         </div>
 
-        <div class="surface-card reveal">
+        <div class="band reveal">
           <p class="eyebrow">Active Windows Controls</p>
           <div class="table-scroll">
             <table>
@@ -230,7 +230,7 @@
     </div>
   </section>
 
-  <!-- 6. WINDOWS SUBSYSTEM MATRIX & THRESHOLDS (WITH BLURRED KERNEL SILICON BACKDROP) -->
+  <!-- 6. WINDOWS SUBSYSTEM MATRIX & THRESHOLDS -->
   <section id="controls" class="has-bg">
     <div class="bg-stage" aria-hidden="true">
       <div class="bg-stage-inner">
@@ -245,12 +245,12 @@
         <h2 class="headline">Ten reversible Windows subsystems.</h2>
       </div>
 
-      <div class="surface-card reveal" style="margin-bottom:var(--gap);">
+      <div class="band reveal">
         <p class="eyebrow">Boost Subsystems</p>
         <div id="toggleGrid" class="toggle-grid"></div>
       </div>
 
-      <div class="surface-card reveal">
+      <div class="band reveal">
         <p class="eyebrow">Auto-Boost Thresholds &amp; Hysteresis</p>
         <div class="form-grid">
           <div class="field"><label for="tPingBad">Bad Ping (ms)</label><input id="tPingBad" type="number" step="5" /></div>
@@ -264,13 +264,13 @@
         </div>
         <div class="control-row">
           <button class="btn primary sm" onclick="saveThresholds()">Save Thresholds</button>
-          <span id="saveMsg" style="font-size:0.85rem;color:var(--accent);"></span>
+          <span id="saveMsg" style="font-size:0.85rem;color:var(--text);"></span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 7. LIVE SOCKETS & APP RULES (WITH BLURRED OBSIDIAN PRISM BACKDROP) -->
+  <!-- 7. LIVE SOCKETS & APP RULES -->
   <section id="sockets" class="has-bg">
     <div class="bg-stage" aria-hidden="true">
       <div class="bg-stage-inner">
@@ -285,7 +285,7 @@
         <h2 class="headline">See every app touching your adapter.</h2>
       </div>
 
-      <div class="surface-card reveal" style="margin-bottom:var(--gap);">
+      <div class="band reveal">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
           <span id="fgInfo" class="muted-copy" style="font-size:0.9rem;">Active foreground window: --</span>
           <div class="add-row" style="margin-top:0;">
@@ -308,16 +308,16 @@
         </div>
       </div>
 
-      <div class="deck-grid reveal">
-        <div class="surface-card"><p class="eyebrow">Gaming Apps</p><div id="chipsGaming" class="chips"></div></div>
-        <div class="surface-card"><p class="eyebrow">Video / Call Apps</p><div id="chipsVideo" class="chips"></div></div>
-        <div class="surface-card"><p class="eyebrow">Background Hogs</p><div id="chipsHogs" class="chips"></div></div>
-        <div class="surface-card"><p class="eyebrow">Protected Whitelist</p><div id="chipsWhitelist" class="chips"></div></div>
+      <div class="split-grid reveal" style="margin-top:2rem;">
+        <div class="band"><p class="eyebrow">Gaming Apps</p><div id="chipsGaming" class="chips"></div></div>
+        <div class="band"><p class="eyebrow">Video / Call Apps</p><div id="chipsVideo" class="chips"></div></div>
+        <div class="band"><p class="eyebrow">Background Hogs</p><div id="chipsHogs" class="chips"></div></div>
+        <div class="band"><p class="eyebrow">Protected Whitelist</p><div id="chipsWhitelist" class="chips"></div></div>
       </div>
     </div>
   </section>
 
-  <!-- 8. DNS BENCHMARK & ACTIVITY LOG (WITH BLURRED HORIZON RING BACKDROP) -->
+  <!-- 8. DNS BENCHMARK & ACTIVITY LOG -->
   <section id="dns" class="has-bg">
     <div class="bg-stage" aria-hidden="true">
       <div class="bg-stage-inner">
@@ -332,8 +332,8 @@
         <h2 class="headline">Faster name resolution on demand.</h2>
       </div>
 
-      <div class="deck-grid">
-        <div class="surface-card reveal">
+      <div class="split-grid">
+        <div class="band reveal">
           <p class="eyebrow">Smart DNS Failover</p>
           <div class="form-grid">
             <div class="field">
@@ -359,7 +359,7 @@
           </div>
         </div>
 
-        <div class="surface-card reveal">
+        <div class="band reveal">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
             <p class="eyebrow" style="margin:0;">UDP DNS Benchmark</p>
             <button id="btnDnsBench" class="btn sm" onclick="runDnsBenchmark()">Run DNS Benchmark</button>
@@ -373,7 +373,7 @@
         </div>
       </div>
 
-      <div class="surface-card reveal" style="margin-top:var(--gap);">
+      <div class="band reveal" style="margin-top:2.5rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
           <p class="eyebrow" style="margin:0;">Activity Log</p>
           <a href="/api/export.csv" class="btn sm">Download Telemetry CSV</a>
