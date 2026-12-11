@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="assets/images/app-icon.webp" alt="Wi-Fi Boost Guard Icon" width="76" />
+</p>
+
 # Wi-Fi Boost Guard
 
 > **Adaptive Windows 11 network monitor, dual-hop diagnostics suite, and reversible traffic prioritizer for unstable or congested Wi-Fi connections.**

@@ -4,6 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Wi-Fi Boost Guard — Adaptive Network Control</title>
+  <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="256x256" href="/assets/images/app-icon.png" />
+  <link rel="apple-touch-icon" href="/assets/images/app-icon.png" />
+  <meta property="og:title" content="Wi-Fi Boost Guard" />
+  <meta property="og:image" content="https://wifi-booster.vercel.app/assets/images/app-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -14,8 +19,9 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#top" class="brand">
-        <span id="navDot" class="status-dot"></span>
+        <img class="brand-icon" src="/assets/images/app-icon.webp" alt="Wi-Fi Boost Guard" width="26" height="26" />
         <span>Wi-Fi Boost Guard</span>
+        <span id="navDot" class="status-dot" title="Connection status"></span>
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#highlights">Highlights</a>
@@ -390,6 +396,8 @@
       </div>
       <div class="bg-vignette"></div>
     </div>
+
+    <canvas id="sigVfx" class="sig-vfx" aria-hidden="true"></canvas>
 
     <canvas id="sigVfx" class="sig-vfx" aria-hidden="true"></canvas>
 

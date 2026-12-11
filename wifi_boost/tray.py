@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import webbrowser
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pystray
@@ -10,6 +11,8 @@ from PIL import Image, ImageDraw
 
 if TYPE_CHECKING:
     from .app import BoostGuardController
+
+_APP_ICON_PATH = Path(__file__).resolve().parent.parent / "assets" / "images" / "app-icon.png"
 
 _COLORS = {
     "good": "#22c55e",
@@ -22,8 +25,15 @@ _COLORS = {
 
 
 def build_tray_icon_image(state_key: str) -> Image.Image:
-    """Render a crisp 64x64 status circle + bolt icon."""
+    """Render a crisp 64x64 tray icon using the main app emblem + live status dot."""
     color = _COLORS.get(state_key, "#38bdf8")
+    if _APP_ICON_PATH.exists():
+        with Image.open(_APP_ICON_PATH) as base:
+            img = base.convert("RGBA").resize((64, 64), Image.Resampling.LANCZOS)
+        draw = ImageDraw.Draw(img)
+        draw.ellipse((43, 43, 61, 61), fill=color, outline="#000000", width=3)
+        return img
+
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     draw.ellipse((4, 4, 60, 60), fill=(15, 23, 42, 240), outline=color, width=5)

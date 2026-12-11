@@ -64,6 +64,9 @@ class TestBoostEngineAndApi(unittest.TestCase):
                     "/assets/images/bg-kernel.webp",
                     "/assets/images/bg-sockets.webp",
                     "/assets/images/bg-dns.webp",
+                    "/assets/images/app-icon.webp",
+                    "/assets/images/app-icon.png",
+                    "/assets/images/favicon.ico",
                 ):
                     with urllib.request.urlopen(f"http://127.0.0.1:18766{asset_path}", timeout=4) as resp:
                         self.assertEqual(resp.status, 200)
