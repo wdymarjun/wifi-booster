@@ -1,27 +1,27 @@
 /* ==========================================================================
    Wi-Fi Boost Guard — Pure Monochrome Editorial Design System
-   - Strictly Black (#000) & White (#f5f5f7) typography; all photos & bg intact
-   - Hairline-divided architectural layout (no boxed card clutter)
+   - Responsive across Mobile (320px+), Tablet/iPad (768px+), Mac/Desktop (1280px+)
+   - Hardware-aware perf-lite tier & zero horizontal overflow on all devices
    ========================================================================== */
 :root {
   --bg: #000000;
   --surface: rgba(255, 255, 255, 0.04);
-  --surface-hover: rgba(255, 255, 255, 0.075);
+  --surface-hover: rgba(255, 255, 255, 0.08);
   --text: #f5f5f7;
   --muted: #86868b;
   --accent: #ffffff;
   --hairline: rgba(255, 255, 255, 0.14);
   --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --display: 700 clamp(3rem, 9vw, 7rem)/1.02 var(--font);
-  --headline: 600 clamp(2rem, 5vw, 3.85rem)/1.08 var(--font);
-  --title: 600 clamp(1.25rem, 2vw, 1.75rem)/1.2 var(--font);
-  --body: 500 clamp(1.0625rem, 1.3vw, 1.25rem)/1.5 var(--font);
+  --display: 700 clamp(2.35rem, 8.5vw, 7rem)/1.02 var(--font);
+  --headline: 600 clamp(1.75rem, 4.8vw, 3.85rem)/1.08 var(--font);
+  --title: 600 clamp(1.125rem, 2vw, 1.75rem)/1.22 var(--font);
+  --body: 500 clamp(1rem, 1.3vw, 1.25rem)/1.5 var(--font);
   --small: 400 0.78rem/1.4 var(--font);
 
-  --gap: clamp(1.5rem, 3vw, 3rem);
-  --section: clamp(6rem, 14vh, 10.5rem);
-  --radius: 28px;
+  --gap: clamp(1.25rem, 3vw, 3rem);
+  --section: clamp(4.5rem, 12vh, 10.5rem);
+  --radius: clamp(18px, 2.5vw, 28px);
   --wide: 1200px;
   --text-col: 680px;
 }
@@ -33,6 +33,7 @@ html {
   color: var(--text);
   font-family: var(--font);
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -43,6 +44,7 @@ body {
   /* Use clip (not hidden) so position: sticky in .pin-media stays unbroken */
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
 img { display: block; max-width: 100%; height: auto; }
@@ -90,20 +92,27 @@ a { color: inherit; text-decoration: none; }
 .container {
   position: relative;
   z-index: 2;
-  width: min(100% - 2.5rem, var(--wide));
+  width: min(100% - clamp(1.5rem, 4vw, 2.5rem), var(--wide));
   margin-inline: auto;
+  padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
 }
 
 .text-col {
   position: relative;
   z-index: 2;
-  width: min(100% - 2.5rem, var(--text-col));
+  width: min(100% - clamp(1.5rem, 4vw, 2.5rem), var(--text-col));
   margin-inline: auto;
 }
 
 section {
   position: relative;
   padding-block: var(--section);
+}
+
+/* Skip offscreen layout & paint work on long scroll sections */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 /* ==========================================================================
@@ -124,63 +133,62 @@ section {
 
 .bg-stage-inner {
   position: absolute;
-  inset: -6%;
-  width: 112%;
-  height: 112%;
-  will-change: transform;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
 }
 
 .bg-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.44;
-  filter: blur(14px) saturate(1.12) brightness(0.75);
-  transform: scale(1.04);
-  will-change: opacity, filter, transform;
+  opacity: 0.38;
+  filter: blur(14px) saturate(1.08) brightness(0.72);
+  transform: scale(1.03);
 }
 
 .bg-vignette {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.25) 22%, rgba(0, 0, 0, 0.3) 78%, #000000 100%),
-    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.78) 100%);
+    linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.28) 22%, rgba(0, 0, 0, 0.32) 78%, #000000 100%),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.82) 100%);
 }
 
 /* ==========================================================================
-   Sticky Top Navigation
+   Sticky Top Navigation (Responsive across Phone, iPad, Mac)
    ========================================================================== */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(0, 0, 0, 0.8);
-  backdrop-filter: saturate(140%) blur(20px);
-  -webkit-backdrop-filter: saturate(140%) blur(20px);
+  background: rgba(0, 0, 0, 0.84);
+  backdrop-filter: saturate(140%) blur(18px);
+  -webkit-backdrop-filter: saturate(140%) blur(18px);
   border-bottom: 1px solid var(--hairline);
 }
 
 .topbar-inner {
-  width: min(100% - 2rem, var(--wide));
+  width: min(100% - 1.5rem, var(--wide));
   margin-inline: auto;
   min-height: 54px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
-  padding-block: 0.5rem;
+  padding-block: 0.45rem;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   font-weight: 700;
   font-size: 0.92rem;
   letter-spacing: -0.01em;
   color: var(--text);
+  white-space: nowrap;
 }
 
 .brand-icon {
@@ -207,21 +215,26 @@ section {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 1.4rem;
+  gap: clamp(0.85rem, 2vw, 1.4rem);
   font-size: 0.8125rem;
   color: var(--muted);
-  flex-wrap: wrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
 }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a { white-space: nowrap; padding-block: 0.25rem; }
 .nav-links a:hover { color: var(--text); }
 
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 /* ==========================================================================
-   Buttons & Monochrome Pills
+   Buttons & Monochrome Pills (Touch-friendly sizing)
    ========================================================================== */
 .btn {
   display: inline-flex;
@@ -233,9 +246,11 @@ section {
   border-radius: 999px;
   background: transparent;
   color: var(--text);
-  padding: 0.625rem 1.25rem;
+  padding: 0.65rem 1.25rem;
+  min-height: 40px;
   font: 600 0.85rem/1 var(--font);
-  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, color 0.25s ease;
+  transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, color 0.22s ease;
+  touch-action: manipulation;
 }
 
 .btn:hover {
@@ -250,7 +265,7 @@ section {
   color: #000000;
 }
 
-.btn.sm { padding: 0.44rem 0.9rem; font-size: 0.78rem; }
+.btn.sm { padding: 0.48rem 0.92rem; min-height: 36px; font-size: 0.78rem; }
 
 .pill {
   display: inline-flex;
@@ -261,6 +276,7 @@ section {
   border: 1px solid var(--hairline);
   color: var(--muted);
   background: transparent;
+  white-space: nowrap;
 }
 .pill.accent { border-color: rgba(255, 255, 255, 0.35); color: var(--text); }
 .pill.solid { background: var(--text); border-color: var(--text); color: #000000; }
@@ -268,7 +284,7 @@ section {
 .admin-note {
   position: relative;
   z-index: 10;
-  width: min(100% - 2.5rem, var(--wide));
+  width: min(100% - 2rem, var(--wide));
   margin: 1rem auto 0;
   padding: 0.9rem 0;
   border-bottom: 1px solid var(--hairline);
@@ -281,13 +297,13 @@ section {
    Section 1: Hero
    ========================================================================== */
 .hero {
-  padding-top: clamp(4.5rem, 10vh, 7.5rem);
-  padding-bottom: clamp(3rem, 7vh, 6rem);
+  padding-top: clamp(3.5rem, 9vh, 7.5rem);
+  padding-bottom: clamp(2.5rem, 6vh, 6rem);
   text-align: center;
 }
 
 .hero-sub {
-  margin: 1.5rem auto 2rem;
+  margin: 1.25rem auto 1.75rem;
   max-width: var(--text-col);
   color: var(--muted);
   font: var(--title);
@@ -298,14 +314,14 @@ section {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.65rem;
-  margin-bottom: clamp(2.5rem, 6vh, 4rem);
+  gap: 0.55rem;
+  margin-bottom: clamp(2rem, 5vh, 4rem);
 }
 
 .hero-media-wrap {
   position: relative;
   z-index: 2;
-  width: min(100% - 2rem, var(--wide));
+  width: min(100% - 1.5rem, var(--wide));
   margin-inline: auto;
   border-radius: var(--radius);
   overflow: hidden;
@@ -318,13 +334,13 @@ section {
 }
 
 /* ==========================================================================
-   Section 2: Horizontal Scroll-Snap Editorial Showcase (No Card Borders)
+   Section 2: Horizontal Scroll-Snap Editorial Showcase
    ========================================================================== */
 .section-head {
   position: relative;
   z-index: 2;
-  width: min(100% - 2.5rem, var(--wide));
-  margin: 0 auto clamp(2.5rem, 5vh, 4rem);
+  width: min(100% - clamp(1.5rem, 4vw, 2.5rem), var(--wide));
+  margin: 0 auto clamp(2rem, 5vh, 4rem);
 }
 
 .gallery {
@@ -334,17 +350,18 @@ section {
   gap: var(--gap);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding: 0 max(1.25rem, calc((100vw - var(--wide)) / 2)) 1.5rem;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 max(1rem, calc((100vw - var(--wide)) / 2)) 1.5rem;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
 .gallery > .gallery-item {
-  flex: 0 0 min(86vw, 760px);
+  flex: 0 0 min(88vw, 760px);
   scroll-snap-align: center;
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
+  gap: 1.25rem;
 }
 
 .gallery-media {
@@ -362,7 +379,7 @@ section {
 }
 
 /* ==========================================================================
-   Section 3: Pinned Photo With Scroll-Over Statements (Section 5.2)
+   Section 3: Pinned Photo With Scroll-Over Statements
    ========================================================================== */
 .pin {
   padding-block: 0;
@@ -382,20 +399,20 @@ section {
 .pin-copy {
   position: relative;
   display: flow-root;
-  margin-top: -42vh;
-  padding: 0 1.5rem 12vh;
+  margin-top: -38svh;
+  padding: 0 1.25rem 10svh;
 }
 
 .pin-copy p {
   max-width: var(--text-col);
-  margin: 0 auto 65vh;
+  margin: 0 auto 58svh;
   font: var(--headline);
   color: var(--text);
   text-shadow: 0 2px 28px rgb(0 0 0 / 0.9);
 }
 
 .pin-copy p:last-child {
-  margin-bottom: 18vh;
+  margin-bottom: 16svh;
 }
 
 /* ==========================================================================
@@ -419,14 +436,14 @@ section {
 
 .stats-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: var(--gap);
-  margin-top: clamp(3.5rem, 8vh, 5.5rem);
+  margin-top: clamp(3rem, 7vh, 5.5rem);
 }
 
 .stat-item {
   border-top: 1px solid var(--hairline);
-  padding-top: 1.5rem;
+  padding-top: 1.35rem;
 }
 
 .stat-num {
@@ -441,60 +458,69 @@ section {
 }
 
 .footnotes {
-  margin-top: 2.5rem;
+  margin-top: 2.25rem;
   font: var(--small);
   color: var(--muted);
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 /* ==========================================================================
-   Editorial Control Bands & Hairline Panels (No Boxy Card Grid Slop)
+   Editorial Control Bands & Hairline Panels (Zero Horizontal Overflow)
    ========================================================================== */
 .split-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: clamp(2rem, 5vw, 4rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: clamp(1.75rem, 4.5vw, 4rem);
 }
 
 .band {
   border-top: 1px solid var(--hairline);
-  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  padding-top: clamp(1.35rem, 3vw, 2.25rem);
   padding-bottom: clamp(1rem, 2vw, 1.5rem);
+  min-width: 0;
 }
 
 .band + .band {
-  margin-top: clamp(2rem, 4vh, 3rem);
+  margin-top: clamp(1.75rem, 4vh, 3rem);
 }
 
 .control-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: 0.6rem;
   align-items: center;
-  margin-top: 1.25rem;
+  margin-top: 1.15rem;
 }
 
 .chart-box {
   width: 100%;
-  height: 190px;
-  margin-top: 1.25rem;
+  height: clamp(150px, 22vw, 195px);
+  margin-top: 1.15rem;
 }
 
 svg.spark { width: 100%; height: 100%; display: block; }
 
-.table-scroll { overflow-x: auto; margin-top: 1rem; }
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 1rem;
+  max-width: 100%;
+}
 
 table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
+  min-width: 480px;
 }
+
+.band table.compact-table { min-width: 0; }
 
 th, td {
   text-align: left;
-  padding: 0.85rem 0.5rem;
+  padding: 0.8rem 0.5rem;
   border-bottom: 1px solid var(--hairline);
   vertical-align: middle;
   color: var(--text);
@@ -509,9 +535,9 @@ th {
 
 .toggle-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: 0 2.5rem;
-  margin-top: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0 clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: 1.15rem;
 }
 
 .toggle-item {
@@ -520,24 +546,24 @@ th {
   justify-content: space-between;
   gap: 1rem;
   border-bottom: 1px solid var(--hairline);
-  padding: 1.15rem 0;
+  padding: 1.05rem 0;
   cursor: pointer;
 }
 
 .toggle-item span { display: block; font-size: 0.94rem; font-weight: 600; color: var(--text); }
 .toggle-item small { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
 .toggle-item input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   accent-color: #ffffff;
   flex-shrink: 0;
 }
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-  gap: 1.15rem;
-  margin-top: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 1rem;
+  margin-top: 1.15rem;
 }
 
 .field label {
@@ -549,10 +575,11 @@ th {
 
 .field input, .field select, .add-row input, .add-row select {
   width: 100%;
+  min-height: 40px;
   padding: 0.65rem 0.85rem;
   border-radius: 10px;
   border: 1px solid var(--hairline);
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.72);
   color: var(--text);
   font: 500 0.875rem/1.2 var(--font);
 }
@@ -567,9 +594,10 @@ th {
   flex-wrap: wrap;
   gap: 0.65rem;
   margin-top: 1rem;
+  width: 100%;
 }
-.add-row input { flex: 1 1 200px; }
-.add-row select { flex: 0 1 200px; }
+.add-row input { flex: 1 1 180px; }
+.add-row select { flex: 1 1 160px; }
 
 .chips {
   display: flex;
@@ -595,8 +623,8 @@ th {
   border: none;
   color: var(--muted);
   cursor: pointer;
-  padding: 0;
-  font-size: 0.9rem;
+  padding: 0 2px;
+  font-size: 0.95rem;
 }
 .chip button:hover { color: var(--text); }
 
@@ -610,29 +638,19 @@ th {
   margin-top: 1rem;
   line-height: 1.65;
   color: var(--muted);
+  word-break: break-word;
 }
 
 /* ==========================================================================
    Closing Signature Footer ("made with care by ARJUN SINGH")
-   - Scroll-up choreographed entrance using opacity, transform, and filter
-   - Progressive: visible if JS is disabled; .js-sig-ready activates reveal
    ========================================================================== */
 .closing-signature {
   position: relative;
-  padding: clamp(8rem, 20vh, 14rem) 1.5rem clamp(6rem, 14vh, 9rem);
+  padding: clamp(6.5rem, 18vh, 14rem) 1.25rem clamp(5rem, 12vh, 9rem);
   text-align: center;
   border-top: 1px solid var(--hairline);
   overflow: hidden;
   perspective: 1100px;
-}
-
-.sig-vfx {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: none;
 }
 
 .sig-vfx {
@@ -660,7 +678,7 @@ th {
   width: min(140px, 32vw);
   height: 1px;
   background: var(--text);
-  margin-bottom: 2.25rem;
+  margin-bottom: 2rem;
   opacity: 0.7;
 }
 
@@ -675,7 +693,7 @@ th {
 
 .sig-name {
   margin: 0;
-  font: 700 clamp(2.75rem, 10vw, 7.5rem)/0.98 var(--font);
+  font: 700 clamp(2.2rem, 9.5vw, 7.5rem)/1.02 var(--font);
   letter-spacing: -0.03em;
   color: var(--text);
   perspective: 900px;
@@ -687,12 +705,12 @@ th {
 }
 
 .sig-meta {
-  margin-top: 2.75rem;
+  margin-top: 2.5rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.25rem;
   font: var(--small);
   color: var(--muted);
 }
@@ -704,83 +722,36 @@ th {
 }
 .sig-top:hover { border-color: var(--text); }
 
-@media (prefers-reduced-motion: no-preference) {
-  .closing-signature.js-sig-ready .sig-rule {
-    transform: scaleX(0);
-    opacity: 0;
-    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease;
-  }
-
-  .closing-signature.js-sig-ready .sig-kicker {
-    opacity: 0;
-    transform: translateY(28px);
-    filter: blur(10px);
-    transition:
-      opacity 1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
-      transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
-      filter 1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
-  }
-
-  .closing-signature.js-sig-ready .sig-char {
-    display: inline-block;
-    opacity: 0;
-    transform: translateY(72px) scale(0.9) rotateX(28deg);
-    filter: blur(16px);
-    transition:
-      opacity 1.6s cubic-bezier(0.16, 1, 0.3, 1),
-      transform 1.85s cubic-bezier(0.16, 1, 0.3, 1),
-      filter 1.7s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .closing-signature.js-sig-ready .sig-meta {
-    opacity: 0;
-    transform: translateY(20px);
-    transition:
-      opacity 1s ease 0.55s,
-      transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.55s;
-  }
-
-  .closing-signature.js-sig-ready.in .sig-rule { transform: scaleX(1); opacity: 0.7; }
-  .closing-signature.js-sig-ready.in .sig-kicker { opacity: 1; transform: translateY(0); filter: blur(0); }
-  .closing-signature.js-sig-ready.in .sig-char { opacity: 1; transform: translateY(0) scale(1) rotateX(0); filter: blur(0); }
-  .closing-signature.js-sig-ready.in .sig-meta { opacity: 1; transform: translateY(0); }
-}
-
 /* ==========================================================================
-   Scroll-Based & Ambient Blur Animations (DESIGN.md Section 5)
-   1. .reveal / .reveal-media: slow scroll-scrubbed blur-to-sharp reveal.
-   2. .bg-photo: background photo glides in from heavy 42px blur into soft
-      atmospheric 11px depth as its section scrolls through the viewport.
-   3. .bg-stage-inner: gentle 20s breathing drift so dark backdrops feel alive.
-   4. .pin-media: softens slightly into atmospheric blur as text scrolls over.
+   Motion Rules (Desktop full fidelity vs perf-lite & mobile zero-lag tier)
    ========================================================================== */
 @media (prefers-reduced-motion: no-preference) {
-  .bg-stage-inner {
-    animation: bg-ambient-drift 20s ease-in-out infinite alternate;
+  html:not(.perf-lite) .bg-stage-inner {
+    animation: bg-ambient-drift 22s ease-in-out infinite alternate;
   }
 
   @keyframes bg-ambient-drift {
     from { transform: scale(1) translate3d(0, 0, 0); }
-    to   { transform: scale(1.04) translate3d(-1%, -1.5%, 0); }
+    to   { transform: scale(1.03) translate3d(-0.8%, -1%, 0); }
   }
 
   @supports (animation-timeline: view()) {
-    .reveal {
+    html:not(.perf-lite) .reveal {
       animation: reveal-blur linear both;
       animation-timeline: view();
       animation-range: entry 6% cover 38%;
     }
-    .reveal-media {
+    html:not(.perf-lite) .reveal-media {
       animation: reveal-media-scale linear both;
       animation-timeline: view();
       animation-range: entry 4% cover 36%;
     }
-    .bg-photo {
+    html:not(.perf-lite) .bg-photo {
       animation: bg-photo-focus linear both;
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
     }
-    .pin-media {
+    html:not(.perf-lite) .pin-media {
       animation: pin-soft-blur linear both;
       animation-timeline: view();
       animation-range: contain 10% exit 95%;
@@ -788,86 +759,127 @@ th {
   }
 
   @keyframes reveal-blur {
-    from {
-      opacity: 0;
-      filter: blur(16px);
-      transform: translateY(44px);
-    }
-    to {
-      opacity: 1;
-      filter: blur(0);
-      transform: translateY(0);
-    }
+    from { opacity: 0; filter: blur(14px); transform: translateY(36px); }
+    to   { opacity: 1; filter: blur(0);    transform: translateY(0); }
   }
 
   @keyframes reveal-media-scale {
-    from {
-      opacity: 0.15;
-      filter: blur(12px);
-      transform: scale(0.96) translateY(32px);
-    }
-    to {
-      opacity: 1;
-      filter: blur(0);
-      transform: scale(1) translateY(0);
-    }
+    from { opacity: 0.18; filter: blur(10px); transform: scale(0.97) translateY(24px); }
+    to   { opacity: 1;    filter: blur(0);    transform: scale(1) translateY(0); }
   }
 
   @keyframes bg-photo-focus {
-    0% {
-      opacity: 0.12;
-      filter: blur(42px) saturate(1.05) brightness(0.5);
-      transform: scale(1.18) translateY(36px);
-    }
-    45% {
-      opacity: 0.56;
-      filter: blur(11px) saturate(1.18) brightness(0.78);
-      transform: scale(1.04) translateY(0);
-    }
-    100% {
-      opacity: 0.16;
-      filter: blur(36px) saturate(1.05) brightness(0.52);
-      transform: scale(1.12) translateY(-28px);
-    }
+    0%   { opacity: 0.14; filter: blur(36px) brightness(0.5); transform: scale(1.14) translateY(28px); }
+    45%  { opacity: 0.52; filter: blur(11px) brightness(0.76); transform: scale(1.03) translateY(0); }
+    100% { opacity: 0.16; filter: blur(32px) brightness(0.52); transform: scale(1.1) translateY(-24px); }
   }
 
   @keyframes pin-soft-blur {
     0%   { filter: blur(0px) brightness(0.95); }
-    100% { filter: blur(10px) brightness(0.55); }
+    100% { filter: blur(8px) brightness(0.58); }
   }
 
+  /* Lightweight GPU-friendly reveal fallback & perf-lite reveal (zero blur lag) */
   .js-reveal {
     opacity: 0;
-    filter: blur(16px);
-    transform: translateY(44px);
+    transform: translate3d(0, 28px, 0);
     transition:
-      opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 1.15s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html:not(.perf-lite) .js-reveal {
+    filter: blur(14px);
+    transition:
+      opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .js-reveal.in {
     opacity: 1;
-    filter: blur(0);
+    filter: none;
     transform: none;
   }
 
   .js-bg-photo {
-    opacity: 0.12;
-    filter: blur(40px) brightness(0.5);
-    transform: scale(1.16) translateY(32px);
-    transition:
-      opacity 1.5s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 1.6s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0.14;
+    transition: opacity 1.1s ease;
   }
   .js-bg-photo.in {
-    opacity: 0.52;
-    filter: blur(12px) saturate(1.15) brightness(0.75);
-    transform: scale(1.04) translateY(0);
+    opacity: 0.46;
   }
+
+  /* Closing signature staggered entrance */
+  .closing-signature.js-sig-ready .sig-rule {
+    transform: scaleX(0);
+    opacity: 0;
+    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+  }
+
+  .closing-signature.js-sig-ready .sig-kicker {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.9s ease 0.1s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+  }
+
+  .closing-signature.js-sig-ready .sig-char {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 56px, 0) scale(0.92);
+    transition:
+      opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 1.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html:not(.perf-lite) .closing-signature.js-sig-ready .sig-char {
+    filter: blur(14px);
+    transform: translate3d(0, 70px, 0) scale(0.9) rotateX(26deg);
+    transition:
+      opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 1.75s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .closing-signature.js-sig-ready .sig-meta {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.9s ease 0.45s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+  }
+
+  .closing-signature.js-sig-ready.in .sig-rule { transform: scaleX(1); opacity: 0.7; }
+  .closing-signature.js-sig-ready.in .sig-kicker { opacity: 1; transform: none; }
+  .closing-signature.js-sig-ready.in .sig-char { opacity: 1; transform: none; filter: none; }
+  .closing-signature.js-sig-ready.in .sig-meta { opacity: 1; transform: none; }
 }
 
+/* ==========================================================================
+   perf-lite & Tablet / Mobile Optimizations (Zero Lag on Low-End Devices)
+   ========================================================================== */
+html.perf-lite .topbar {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(0, 0, 0, 0.95);
+}
+
+html.perf-lite .bg-photo {
+  filter: none;
+  opacity: 0.22;
+  transform: none;
+}
+
+/* Tablet / iPad Portrait & Landscape (<= 1024px) */
+@media (max-width: 1024px) {
+  .topbar-inner { gap: 0.5rem 1rem; }
+  .nav-links { order: 3; flex-basis: 100%; padding-bottom: 0.25rem; }
+  .pin-copy { margin-top: -32svh; }
+  .pin-copy p { margin-bottom: 48svh; }
+}
+
+/* Mobile Phones (<= 767px) */
 @media (max-width: 767px) {
+  .topbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(0, 0, 0, 0.94);
+  }
   .reveal-media,
   .reveal-media.js-reveal,
   .bg-photo,
@@ -875,18 +887,21 @@ th {
   .pin-media {
     filter: none !important;
   }
-  @keyframes reveal-media-scale {
-    from { opacity: 0.25; transform: translateY(24px); }
-    to   { opacity: 1;    transform: none; }
-  }
-  @keyframes bg-photo-focus {
-    0%   { opacity: 0.14; transform: scale(1.08); }
-    50%  { opacity: 0.38; transform: scale(1.01); }
-    100% { opacity: 0.14; transform: scale(1.06); }
-  }
-  @keyframes pin-soft-blur {
-    0%   { opacity: 1; }
-    100% { opacity: 0.65; }
-  }
-  .nav-links { display: none; }
+  .bg-photo { opacity: 0.24; }
+  .pin-copy { margin-top: -26svh; }
+  .pin-copy p { margin-bottom: 36svh; }
+  .hero-media { aspect-ratio: 4 / 3; }
+  .gallery-media { aspect-ratio: 4 / 3; }
+}
+
+/* Extra-small phones (<= 420px) */
+@media (max-width: 420px) {
+  .nav-actions .pill:not(.solid) { display: none; }
+  .btn { padding: 0.55rem 1rem; }
+}
+
+/* Touch devices: comfortable tap targets */
+@media (pointer: coarse) {
+  .btn, .btn.sm { min-height: 42px; }
+  .toggle-item input[type="checkbox"] { width: 22px; height: 22px; }
 }

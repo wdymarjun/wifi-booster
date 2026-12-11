@@ -1,15 +1,17 @@
 /* ==========================================================================
-   Wi-Fi Boost Guard — Scroll-Story Motion + Live Telemetry Controller
+   Wi-Fi Boost Guard — Scroll-Story Motion + Hardware-Adaptive Telemetry UI
    ========================================================================== */
 
 const calmMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isPerfLite = document.documentElement.classList.contains("perf-lite");
+const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
 /* --------------------------------------------------------------------------
-   Animation 1: Blur-in Reveal Fallback (DESIGN.md Section 5.1)
-   Uses CSS scroll-driven view-timeline when supported; otherwise attaches
-   an IntersectionObserver that slowly unblurs & settles elements over 1.15s.
+   Animation 1: Reveal Observer (Scroll-Driven or Lightweight GPU Fallback)
+   On perf-lite devices or browsers without view-timeline, uses translate3d
+   + opacity IntersectionObserver without heavy filter: blur recomposition.
    -------------------------------------------------------------------------- */
-if (!calmMotion && !CSS.supports("animation-timeline: view()")) {
+if (!calmMotion && (isPerfLite || !CSS.supports("animation-timeline: view()"))) {
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -19,21 +21,20 @@ if (!calmMotion && !CSS.supports("animation-timeline: view()")) {
         }
       });
     },
-    { threshold: 0.16 }
+    { threshold: 0.12 }
   );
   document.querySelectorAll(".reveal, .reveal-media").forEach((el) => {
     el.classList.add("js-reveal");
     revealObserver.observe(el);
   });
 
-  /* Background stage photos smoothly transition in and out as sections enter/leave */
   const bgObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         entry.target.classList.toggle("in", entry.isIntersecting);
       });
     },
-    { threshold: 0.08 }
+    { threshold: 0.05 }
   );
   document.querySelectorAll(".bg-photo").forEach((img) => {
     img.classList.add("js-bg-photo");
@@ -42,9 +43,8 @@ if (!calmMotion && !CSS.supports("animation-timeline: view()")) {
 }
 
 /* --------------------------------------------------------------------------
-   Animation 2: Word-by-Word Scroll Illumination (DESIGN.md Section 5.3)
-   Splits .light paragraphs into word spans and raises opacity from 0.18 -> 1
-   as the paragraph moves from 85% down the viewport up to 35% down.
+   Animation 2: Word-by-Word Scroll Illumination (Viewport-Gated)
+   Only computes scroll progress while the paragraph is visible in viewport.
    -------------------------------------------------------------------------- */
 document.querySelectorAll(".light").forEach((paragraph) => {
   if (calmMotion) return;
@@ -53,42 +53,55 @@ document.querySelectorAll(".light").forEach((paragraph) => {
     ...words.flatMap((word) => {
       const span = document.createElement("span");
       span.textContent = word;
-      span.style.opacity = "0.18";
+      span.style.opacity = "0.22";
       return [span, " "];
     })
   );
   const spans = paragraph.querySelectorAll("span");
+  let visible = false;
+  let lastCount = -1;
+
   const update = () => {
+    if (!visible) return;
     const top = paragraph.getBoundingClientRect().top;
     const progress = Math.min(
       1,
       Math.max(0, (window.innerHeight * 0.85 - top) / (window.innerHeight * 0.5))
     );
-    spans.forEach((span, idx) => {
-      span.style.opacity = idx < progress * spans.length ? "1" : "0.18";
-    });
+    const activeCount = Math.round(progress * spans.length);
+    if (activeCount === lastCount) return;
+    lastCount = activeCount;
+    for (let i = 0; i < spans.length; i += 1) {
+      spans[i].style.opacity = i < activeCount ? "1" : "0.22";
+    }
   };
+
+  const lightIo = new IntersectionObserver(
+    (entries) => {
+      visible = entries[0].isIntersecting;
+      if (visible) update();
+    },
+    { rootMargin: "120px 0px" }
+  );
+  lightIo.observe(paragraph);
+
   let ticking = false;
   window.addEventListener(
     "scroll",
     () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(() => {
-          update();
-          ticking = false;
-        });
-      }
+      if (!visible || ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        update();
+        ticking = false;
+      });
     },
     { passive: true }
   );
-  update();
 });
 
 /* --------------------------------------------------------------------------
    Animation 3: Staggered Scroll-Up Closing Signature ("ARJUN SINGH")
-   Splits .sig-name into individually staggered characters that rise smoothly
-   from blurred depth into crisp alignment when scrolled into view.
    -------------------------------------------------------------------------- */
 const sigFooter = document.querySelector(".closing-signature");
 const sigName = document.querySelector(".sig-name");
@@ -97,6 +110,7 @@ if (sigFooter && sigName) {
     sigFooter.classList.add("js-sig-ready");
     const rawName = sigName.textContent.trim();
     let delayIdx = 0;
+    const staggerStep = isPerfLite ? 0.045 : 0.075;
     sigName.replaceChildren(
       ...[...rawName].map((ch) => {
         if (ch === " ") {
@@ -108,7 +122,7 @@ if (sigFooter && sigName) {
         const span = document.createElement("span");
         span.className = "sig-char";
         span.textContent = ch;
-        span.style.transitionDelay = `${0.2 + delayIdx * 0.075}s`;
+        span.style.transitionDelay = `${0.16 + delayIdx * staggerStep}s`;
         delayIdx += 1;
         return span;
       })
@@ -118,14 +132,12 @@ if (sigFooter && sigName) {
         entries.forEach((entry) => {
           const visible = entry.isIntersecting;
           sigFooter.classList.toggle("in", visible);
-          if (visible && typeof window.__sigTriggerBurst === "function") {
-            window.__sigTriggerBurst(true);
-          } else if (!visible && typeof window.__sigTriggerBurst === "function") {
-            window.__sigTriggerBurst(false);
+          if (typeof window.__sigTriggerBurst === "function") {
+            window.__sigTriggerBurst(visible);
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.16 }
     );
     sigObserver.observe(sigFooter);
   }
@@ -133,8 +145,7 @@ if (sigFooter && sigName) {
 
 /* --------------------------------------------------------------------------
    Animation 4: Slow 3D Letter-Emitted Signal VFX Canvas (#sigVfx)
-   Emits slow 3D-projected signal rays randomly from the individual letters
-   of "ARJUN SINGH" with pointer parallax and zero spherical/circular rings.
+   Scales DPR & particle budget automatically for low-end mobile/tablet GPUs.
    -------------------------------------------------------------------------- */
 (() => {
   const canvas = document.getElementById("sigVfx");
@@ -151,6 +162,7 @@ if (sigFooter && sigName) {
   let targetX = 0;
   let targetY = 0;
 
+  const maxParticles = isPerfLite ? 18 : 42;
   const particles = [];
   let charBoxes = [];
 
@@ -170,9 +182,9 @@ if (sigFooter && sigName) {
 
   function resize() {
     const rect = sigFooter.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = Math.max(300, rect.width);
-    height = Math.max(260, rect.height);
+    const dpr = isPerfLite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(280, rect.width);
+    height = Math.max(240, rect.height);
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -188,11 +200,10 @@ if (sigFooter && sigName) {
     const ox = box.x + Math.random() * box.w;
     const oy = box.y + Math.random() * box.h;
 
-    // Bias slightly outward from the text center while staying organic across all angles
     const dxCenter = ox - width * 0.5;
     const dyCenter = oy - height * 0.48;
     const outAngle = Math.atan2(dyCenter, dxCenter) + (Math.random() - 0.5) * 1.9;
-    const speed = 0.25 + Math.random() * 0.52;
+    const speed = 0.24 + Math.random() * 0.48;
 
     const p = {
       ox,
@@ -202,9 +213,9 @@ if (sigFooter && sigName) {
       z: 0.05 + Math.random() * 0.2,
       vx: Math.cos(outAngle) * speed,
       vy: Math.sin(outAngle) * speed * 0.72 - 0.08,
-      vz: 0.0022 + Math.random() * 0.0045,
-      len: 10 + Math.random() * 14,
-      alpha: 0.22 + Math.random() * 0.32,
+      vz: 0.002 + Math.random() * 0.0042,
+      len: 9 + Math.random() * 14,
+      alpha: 0.22 + Math.random() * 0.3,
       life: 0,
       maxLife: 165 + Math.random() * 110
     };
@@ -218,39 +229,41 @@ if (sigFooter && sigName) {
     return p;
   }
 
-  sigFooter.addEventListener(
-    "pointermove",
-    (e) => {
-      const rect = sigFooter.getBoundingClientRect();
-      targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      sigFooter.style.setProperty("--sig-rx", `${(-targetY * 3.5).toFixed(2)}deg`);
-      sigFooter.style.setProperty("--sig-ry", `${(targetX * 4.5).toFixed(2)}deg`);
-    },
-    { passive: true }
-  );
+  if (!isCoarsePointer && !isPerfLite) {
+    sigFooter.addEventListener(
+      "pointermove",
+      (e) => {
+        const rect = sigFooter.getBoundingClientRect();
+        targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        sigFooter.style.setProperty("--sig-rx", `${(-targetY * 3.5).toFixed(2)}deg`);
+        sigFooter.style.setProperty("--sig-ry", `${(targetX * 4.5).toFixed(2)}deg`);
+      },
+      { passive: true }
+    );
 
-  sigFooter.addEventListener("pointerleave", () => {
-    targetX = 0;
-    targetY = 0;
-    sigFooter.style.setProperty("--sig-rx", "0deg");
-    sigFooter.style.setProperty("--sig-ry", "0deg");
-  });
+    sigFooter.addEventListener("pointerleave", () => {
+      targetX = 0;
+      targetY = 0;
+      sigFooter.style.setProperty("--sig-rx", "0deg");
+      sigFooter.style.setProperty("--sig-ry", "0deg");
+    });
+  }
 
   let frameCount = 0;
   function render() {
-    if (!active) {
+    if (!active || document.hidden) {
       rafId = null;
       return;
     }
     frameCount += 1;
-    if (frameCount % 24 === 0) measureChars();
+    if (!isPerfLite && frameCount % 36 === 0) measureChars();
     pointerX += (targetX - pointerX) * 0.04;
     pointerY += (targetY - pointerY) * 0.04;
 
     ctx.clearRect(0, 0, width, height);
 
-    if (particles.length < 44) {
+    if (particles.length < maxParticles) {
       particles.push(spawnParticle(false));
     }
 
@@ -267,8 +280,8 @@ if (sigFooter && sigName) {
       }
 
       const perspective = 1 / Math.max(0.28, 1.25 - p.z * 0.42);
-      const sx = p.ox + p.dx * perspective + pointerX * p.z * 26;
-      const sy = p.oy + p.dy * perspective + pointerY * p.z * 16;
+      const sx = p.ox + p.dx * perspective + pointerX * p.z * 24;
+      const sy = p.oy + p.dy * perspective + pointerY * p.z * 14;
       const norm = Math.hypot(p.vx, p.vy) || 1;
       const tx = sx - (p.vx / norm) * p.len * perspective;
       const ty = sy - (p.vy / norm) * p.len * perspective;
@@ -281,11 +294,11 @@ if (sigFooter && sigName) {
       ctx.moveTo(tx, ty);
       ctx.lineTo(sx, sy);
       ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-      ctx.lineWidth = Math.min(1.6, 0.55 * perspective);
+      ctx.lineWidth = Math.min(1.5, 0.55 * perspective);
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(sx, sy, Math.min(1.7, 0.65 * perspective), 0, Math.PI * 2);
+      ctx.arc(sx, sy, Math.min(1.6, 0.65 * perspective), 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.85, alpha * 1.25).toFixed(3)})`;
       ctx.fill();
     }
@@ -298,26 +311,29 @@ if (sigFooter && sigName) {
     if (active) {
       resize();
       if (particles.length === 0) {
-        for (let i = 0; i < 42; i += 1) particles.push(spawnParticle(true));
+        for (let i = 0; i < maxParticles; i += 1) particles.push(spawnParticle(true));
       }
-      // Re-measure letter coordinates once the 3D settle animation finishes
-      setTimeout(measureChars, 900);
+      setTimeout(measureChars, 1100);
       if (!rafId) rafId = requestAnimationFrame(render);
     }
   };
 
   window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && active && !rafId) rafId = requestAnimationFrame(render);
+  });
   resize();
 })();
 
 /* --------------------------------------------------------------------------
-   Live API & Interactive Cloud Preview Fallback
-   - Uses real local Python backend when running at 127.0.0.1:8765.
-   - Falls back smoothly to interactive simulation when hosted statically
-     (e.g. on Vercel) so visitors can explore all telemetry & controls.
+   Live API & Interactive Cloud Preview Fallback (With DOM Diffing)
    -------------------------------------------------------------------------- */
 let formLoaded = false;
 let cloudPreview = false;
+let lastToggleSig = "";
+let lastAppsSig = "";
+let lastChipsSig = "";
+let lastLogSig = "";
 
 const demoState = {
   config: {
@@ -625,43 +641,56 @@ async function refresh() {
       `Multimedia ${boost.multimedia_unthrottled ? "Unlocked" : "Default"} · TCP ${boost.tcp_tuned ? "Tuned" : "Default"} · DNS ${boost.dns_overridden.length ? boost.dns_overridden.join(", ") : "Auto"}`;
     document.getElementById("bSession").textContent = `${boost.boost_activations} boosts (${boost.total_boost_seconds}s active)`;
 
-    document.getElementById("toggleGrid").innerHTML = TOGGLE_DEFS.map(([k, title, desc]) => {
-      const checked = cfg.boost_options[k] ? "checked" : "";
-      return `<label class="toggle-item">
-        <div><span>${title}</span><small>${desc}</small></div>
-        <input type="checkbox" ${checked} onchange="toggleOption('${k}', this.checked)" />
-      </label>`;
-    }).join("");
+    // Skip rebuilding DOM for toggles, tables, chips, and logs unless data changed
+    const toggleSig = JSON.stringify(cfg.boost_options);
+    if (toggleSig !== lastToggleSig) {
+      lastToggleSig = toggleSig;
+      document.getElementById("toggleGrid").innerHTML = TOGGLE_DEFS.map(([k, title, desc]) => {
+        const checked = cfg.boost_options[k] ? "checked" : "";
+        return `<label class="toggle-item">
+          <div><span>${title}</span><small>${desc}</small></div>
+          <input type="checkbox" ${checked} onchange="toggleOption('${k}', this.checked)" />
+        </label>`;
+      }).join("");
+    }
 
     document.getElementById("fgInfo").textContent = `Active foreground window: ${det.foreground_name || "Unknown"}`;
     const blockedSet = new Set(boost.blocked_apps.map((x) => x.toLowerCase()));
     const prioSet = new Set(boost.prioritized_apps.map((x) => x.toLowerCase()));
     const allApps = [...det.gaming_apps, ...det.video_apps, ...det.background_hogs, ...det.other_network_apps];
-    document.getElementById("appsTable").innerHTML = allApps.map((app) => {
-      let st = app.is_whitelisted ? "Whitelisted" : "Active";
-      if (prioSet.has(app.name.toLowerCase()) || (boost.active && (app.category === "gaming" || app.category === "video"))) st = "Prioritized";
-      if (blockedSet.has(app.name.toLowerCase())) st = "Firewall Blocked";
-      const esc = app.name.replace(/'/g, "\\'");
-      return `<tr>
-        <td><strong>${app.name}</strong>${app.is_foreground ? " ★" : ""}</td>
-        <td><span class="pill">${app.category.toUpperCase()}</span></td>
-        <td>${app.tcp_conns} TCP / ${app.udp_conns} UDP</td>
-        <td><span class="pill ${st === "Prioritized" ? "accent" : ""}">${st}</span></td>
-        <td>
-          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
-            <button class="btn sm" onclick="quickApp('${esc}','gaming')">Game</button>
-            <button class="btn sm" onclick="quickApp('${esc}','video')">Video</button>
-            <button class="btn sm" onclick="quickApp('${esc}','whitelist')">Safe</button>
-            <button class="btn sm" onclick="quickApp('${esc}','${app.category === "hog" ? "unblock" : "block"}')">${app.category === "hog" ? "Unblock" : "Block"}</button>
-          </div>
-        </td>
-      </tr>`;
-    }).join("") || '<tr><td colspan="5" style="color:var(--muted)">No networked processes detected</td></tr>';
+    const appsSig = JSON.stringify({ allApps, blocked: boost.blocked_apps, prio: boost.prioritized_apps, active: boost.active });
+    if (appsSig !== lastAppsSig) {
+      lastAppsSig = appsSig;
+      document.getElementById("appsTable").innerHTML = allApps.map((app) => {
+        let st = app.is_whitelisted ? "Whitelisted" : "Active";
+        if (prioSet.has(app.name.toLowerCase()) || (boost.active && (app.category === "gaming" || app.category === "video"))) st = "Prioritized";
+        if (blockedSet.has(app.name.toLowerCase())) st = "Firewall Blocked";
+        const esc = app.name.replace(/'/g, "\\'");
+        return `<tr>
+          <td><strong>${app.name}</strong>${app.is_foreground ? " ★" : ""}</td>
+          <td><span class="pill">${app.category.toUpperCase()}</span></td>
+          <td>${app.tcp_conns} TCP / ${app.udp_conns} UDP</td>
+          <td><span class="pill ${st === "Prioritized" ? "accent" : ""}">${st}</span></td>
+          <td>
+            <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+              <button class="btn sm" onclick="quickApp('${esc}','gaming')">Game</button>
+              <button class="btn sm" onclick="quickApp('${esc}','video')">Video</button>
+              <button class="btn sm" onclick="quickApp('${esc}','whitelist')">Safe</button>
+              <button class="btn sm" onclick="quickApp('${esc}','${app.category === "hog" ? "unblock" : "block"}')">${app.category === "hog" ? "Unblock" : "Block"}</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("") || '<tr><td colspan="5" style="color:var(--muted)">No networked processes detected</td></tr>';
+    }
 
-    renderChips("chipsGaming", "gaming_apps", cfg.gaming_apps);
-    renderChips("chipsVideo", "video_apps", cfg.video_apps);
-    renderChips("chipsHogs", "background_hogs", [...cfg.background_hogs, ...cfg.manual_blocked_apps]);
-    renderChips("chipsWhitelist", "whitelist_apps", cfg.whitelist_apps);
+    const chipsSig = JSON.stringify([cfg.gaming_apps, cfg.video_apps, cfg.background_hogs, cfg.manual_blocked_apps, cfg.whitelist_apps]);
+    if (chipsSig !== lastChipsSig) {
+      lastChipsSig = chipsSig;
+      renderChips("chipsGaming", "gaming_apps", cfg.gaming_apps);
+      renderChips("chipsVideo", "video_apps", cfg.video_apps);
+      renderChips("chipsHogs", "background_hogs", [...cfg.background_hogs, ...cfg.manual_blocked_apps]);
+      renderChips("chipsWhitelist", "whitelist_apps", cfg.whitelist_apps);
+    }
 
     if (data.last_dns_benchmark) {
       document.getElementById("dnsTable").innerHTML = data.last_dns_benchmark.map((r) =>
@@ -684,9 +713,13 @@ async function refresh() {
       formLoaded = true;
     }
 
-    document.getElementById("logBox").innerHTML = boost.actions_log.length
-      ? boost.actions_log.map((l) => `<div>${l}</div>`).join("")
-      : "Monitoring initialized. Waiting for events.";
+    const logSig = JSON.stringify(boost.actions_log);
+    if (logSig !== lastLogSig) {
+      lastLogSig = logSig;
+      document.getElementById("logBox").innerHTML = boost.actions_log.length
+        ? boost.actions_log.map((l) => `<div>${l}</div>`).join("")
+        : "Monitoring initialized. Waiting for events.";
+    }
   } catch (err) {
     if (!cloudPreview) {
       cloudPreview = true;
@@ -698,4 +731,9 @@ async function refresh() {
 }
 
 refresh();
-setInterval(refresh, 2000);
+setInterval(() => {
+  if (!document.hidden) refresh();
+}, 2000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refresh();
+});
