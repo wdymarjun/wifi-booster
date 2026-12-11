@@ -2,6 +2,9 @@
 
 > **Adaptive Windows 11 network monitor, dual-hop diagnostics suite, and reversible traffic prioritizer for unstable or congested Wi-Fi connections.**
 
+**Live Preview:** https://wifi-booster.vercel.app
+
+[![Live Site](https://img.shields.io/badge/Live%20Preview-wifi--booster.vercel.app-000000?style=flat-square)](https://wifi-booster.vercel.app)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2011%20%2F%2010-000000?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.13-000000?style=flat-square)
 ![Reversible](https://img.shields.io/badge/System%20Changes-100%25%20Reversible-000000?style=flat-square)
