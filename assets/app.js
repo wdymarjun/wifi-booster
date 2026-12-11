@@ -116,14 +116,201 @@ if (sigFooter && sigName) {
     const sigObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          sigFooter.classList.toggle("in", entry.isIntersecting);
+          const visible = entry.isIntersecting;
+          sigFooter.classList.toggle("in", visible);
+          if (visible && typeof window.__sigTriggerBurst === "function") {
+            window.__sigTriggerBurst(true);
+          } else if (!visible && typeof window.__sigTriggerBurst === "function") {
+            window.__sigTriggerBurst(false);
+          }
         });
       },
-      { threshold: 0.22 }
+      { threshold: 0.2 }
     );
     sigObserver.observe(sigFooter);
   }
 }
+
+/* --------------------------------------------------------------------------
+   Animation 4: 3D Monochrome Signal Emitter VFX Canvas (#sigVfx)
+   Projects 3D radial signal packets, tilted elliptical shockwaves, and
+   pointer-responsive depth parallax behind "ARJUN SINGH" while visible.
+   -------------------------------------------------------------------------- */
+(() => {
+  const canvas = document.getElementById("sigVfx");
+  if (!canvas || !sigFooter || calmMotion) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let rafId = null;
+  let active = false;
+  let pointerX = 0;
+  let pointerY = 0;
+  let targetX = 0;
+  let targetY = 0;
+
+  const particles = [];
+  const waves = [];
+
+  function resize() {
+    const rect = sigFooter.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(300, rect.width);
+    height = Math.max(260, rect.height);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnParticle(burst = false) {
+    const angle = Math.random() * Math.PI * 2;
+    const tilt = (Math.random() - 0.5) * 0.85;
+    const speed = burst ? 2.4 + Math.random() * 3.8 : 0.9 + Math.random() * 1.9;
+    return {
+      x: 0,
+      y: 0,
+      z: burst ? 0.12 : 0.25 + Math.random() * 0.4,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed * 0.58 + tilt * 0.6,
+      vz: 0.008 + Math.random() * 0.015,
+      len: burst ? 18 + Math.random() * 26 : 9 + Math.random() * 14,
+      alpha: burst ? 0.75 : 0.32 + Math.random() * 0.35,
+      life: 0,
+      maxLife: burst ? 65 + Math.random() * 40 : 80 + Math.random() * 70
+    };
+  }
+
+  function spawnWave(strong = false) {
+    waves.push({
+      radius: 12,
+      speed: strong ? 5.2 : 2.6,
+      alpha: strong ? 0.55 : 0.28,
+      maxRadius: Math.max(width, height) * 0.58
+    });
+  }
+
+  for (let i = 0; i < 48; i += 1) {
+    const p = spawnParticle(false);
+    p.life = Math.random() * p.maxLife;
+    p.x = p.vx * p.life * 0.9;
+    p.y = p.vy * p.life * 0.9;
+    particles.push(p);
+  }
+
+  sigFooter.addEventListener(
+    "pointermove",
+    (e) => {
+      const rect = sigFooter.getBoundingClientRect();
+      targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      sigFooter.style.setProperty("--sig-rx", `${(-targetY * 4.5).toFixed(2)}deg`);
+      sigFooter.style.setProperty("--sig-ry", `${(targetX * 5.5).toFixed(2)}deg`);
+    },
+    { passive: true }
+  );
+
+  sigFooter.addEventListener("pointerleave", () => {
+    targetX = 0;
+    targetY = 0;
+    sigFooter.style.setProperty("--sig-rx", "0deg");
+    sigFooter.style.setProperty("--sig-ry", "0deg");
+  });
+
+  let frameCount = 0;
+  function render() {
+    if (!active) {
+      rafId = null;
+      return;
+    }
+    frameCount += 1;
+    pointerX += (targetX - pointerX) * 0.06;
+    pointerY += (targetY - pointerY) * 0.06;
+
+    ctx.clearRect(0, 0, width, height);
+    const cx = width * 0.5 + pointerX * 26;
+    const cy = height * 0.49 + pointerY * 14;
+
+    if (frameCount % 68 === 0) spawnWave(false);
+
+    // Draw 3D-tilted monochrome elliptical signal waves
+    for (let i = waves.length - 1; i >= 0; i -= 1) {
+      const w = waves[i];
+      w.radius += w.speed;
+      const progress = w.radius / w.maxRadius;
+      const alpha = Math.max(0, w.alpha * (1 - progress));
+      if (progress >= 1 || alpha <= 0.005) {
+        waves.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(pointerX * 0.08);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, w.radius, w.radius * 0.38, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(245, 245, 247, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw 3D-projected radial signal streaks & nodes
+    for (let i = 0; i < particles.length; i += 1) {
+      const p = particles[i];
+      p.life += 1;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.z += p.vz;
+
+      if (p.life >= p.maxLife) {
+        particles[i] = spawnParticle(false);
+        continue;
+      }
+
+      const perspective = 1 / Math.max(0.25, 1.3 - p.z * 0.45);
+      const sx = cx + p.x * perspective;
+      const sy = cy + p.y * perspective;
+      const norm = Math.hypot(p.vx, p.vy) || 1;
+      const tx = sx - (p.vx / norm) * p.len * perspective;
+      const ty = sy - (p.vy / norm) * p.len * perspective;
+
+      const fadeIn = Math.min(1, p.life / 12);
+      const fadeOut = Math.max(0, 1 - p.life / p.maxLife);
+      const alpha = p.alpha * fadeIn * fadeOut;
+
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(sx, sy);
+      ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.lineWidth = Math.min(2, 0.7 * perspective);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.min(2.2, 0.9 * perspective), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha * 1.4).toFixed(3)})`;
+      ctx.fill();
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  window.__sigTriggerBurst = (isVisible) => {
+    active = isVisible;
+    if (active) {
+      resize();
+      spawnWave(true);
+      for (let i = 0; i < 18; i += 1) {
+        particles.push(spawnParticle(true));
+        if (particles.length > 76) particles.shift();
+      }
+      if (!rafId) rafId = requestAnimationFrame(render);
+    }
+  };
+
+  window.addEventListener("resize", resize, { passive: true });
+  resize();
+})();
 
 /* --------------------------------------------------------------------------
    Live API & Interactive Cloud Preview Fallback
