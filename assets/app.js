@@ -86,6 +86,46 @@ document.querySelectorAll(".light").forEach((paragraph) => {
 });
 
 /* --------------------------------------------------------------------------
+   Animation 3: Staggered Scroll-Up Closing Signature ("ARJUN SINGH")
+   Splits .sig-name into individually staggered characters that rise smoothly
+   from blurred depth into crisp alignment when scrolled into view.
+   -------------------------------------------------------------------------- */
+const sigFooter = document.querySelector(".closing-signature");
+const sigName = document.querySelector(".sig-name");
+if (sigFooter && sigName) {
+  if (!calmMotion) {
+    sigFooter.classList.add("js-sig-ready");
+    const rawName = sigName.textContent.trim();
+    let delayIdx = 0;
+    sigName.replaceChildren(
+      ...[...rawName].map((ch) => {
+        if (ch === " ") {
+          const sp = document.createElement("span");
+          sp.className = "sig-space";
+          sp.innerHTML = "&nbsp;";
+          return sp;
+        }
+        const span = document.createElement("span");
+        span.className = "sig-char";
+        span.textContent = ch;
+        span.style.transitionDelay = `${0.16 + delayIdx * 0.045}s`;
+        delayIdx += 1;
+        return span;
+      })
+    );
+    const sigObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          sigFooter.classList.toggle("in", entry.isIntersecting);
+        });
+      },
+      { threshold: 0.22 }
+    );
+    sigObserver.observe(sigFooter);
+  }
+}
+
+/* --------------------------------------------------------------------------
    Live API & Interactive Controls
    -------------------------------------------------------------------------- */
 let formLoaded = false;

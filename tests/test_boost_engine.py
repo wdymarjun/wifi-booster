@@ -50,6 +50,7 @@ class TestBoostEngineAndApi(unittest.TestCase):
                 with urllib.request.urlopen("http://127.0.0.1:18766/", timeout=4) as resp:
                     html = resp.read().decode("utf-8")
                 self.assertIn("Your Wi-Fi. Reclaimed.", html)
+                self.assertIn("ARJUN SINGH", html)
 
                 for asset_path in (
                     "/assets/styles.css",
