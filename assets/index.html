@@ -38,6 +38,7 @@
       <nav class="nav-links" aria-label="Primary">
         <a href="#highlights">Highlights</a>
         <a href="#signal">Signal</a>
+        <a href="#architecture">How It Works</a>
         <a href="#telemetry">Telemetry</a>
         <a href="#controls">Controls</a>
         <a href="#sockets">Sockets</a>
@@ -179,6 +180,165 @@
         <span><sup>1</sup> ICMP RTT to Cloudflare / Google DNS probe targets.</span>
         <span><sup>2</sup> Local Wi-Fi hop RTT to default gateway router.</span>
         <span><sup>3</sup> Live adapter signal &amp; byte rate via netsh / psutil.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4B. HOW IT WORKS — INTERACTIVE BENTO ARCHITECTURE -->
+  <section id="architecture" class="bento-section cv-auto">
+    <div class="container">
+      <div class="reveal" style="margin-bottom:2.25rem;">
+        <p class="eyebrow">How It Works</p>
+        <h2 class="headline">Built to protect your connection automatically.</h2>
+        <p class="muted-copy" style="margin-top:0.85rem;">
+          <strong>Wi-Fi Boost Guard</strong> runs a local Python telemetry loop on your Windows laptop while this web interface gives you instant visual control—live locally at 127.0.0.1 or in Cloud Preview online.
+        </p>
+      </div>
+
+      <div class="bento-grid reveal" aria-label="How Wi-Fi Boost Guard Works">
+        <!-- CARD 1: WINDOWS ENGINE (GEOMETRIC PAGE-PEEL BLUEPRINT) -->
+        <article
+          class="bento-card bento-backends"
+          id="bentoBackendsCard"
+          tabindex="0"
+          aria-label="Windows Engine: Probes dual-hop ping, prioritizes games and streams, and restores state cleanly"
+        >
+          <div class="blueprint-layer" id="bentoBlueprintLayer" aria-hidden="true">
+            <div class="service-pill pill-daemon">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.5 5.5A5 5 0 0 0 3.7 4.4M3.5 10.5A5 5 0 0 0 12.3 11.6" />
+                <path d="M12.5 2.5v3h-3M3.5 13.5v-3h3" />
+              </svg>
+              <span>Monitor</span>
+            </div>
+
+            <div class="service-pill pill-queue">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="8.5" height="3" rx="1" />
+                <rect x="2" y="8" width="6" height="3" rx="1" />
+                <path d="M11.5 9.5h2.5m0 0-1.5-1.5m1.5 1.5-1.5 1.5" />
+              </svg>
+              <span>QoS DSCP</span>
+            </div>
+
+            <div class="service-pill pill-backend">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.25" y="2.75" width="11.5" height="4.25" rx="1.2" />
+                <rect x="2.25" y="9" width="11.5" height="4.25" rx="1.2" />
+                <circle cx="4.75" cy="4.9" r="0.6" fill="currentColor" stroke="none" />
+                <circle cx="4.75" cy="11.1" r="0.6" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Boost Engine</span>
+            </div>
+          </div>
+
+          <svg class="peel-svg peel-ao-svg" id="bentoAoSvg" aria-hidden="true">
+            <defs>
+              <clipPath id="vgRevealClip">
+                <polygon id="vgRevealClipPoly" points="0,0 0,0 0,0" />
+              </clipPath>
+              <linearGradient id="vgCreaseAoGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(0, 12, 46, 0.56)" />
+                <stop offset="32%" stop-color="rgba(0, 18, 64, 0.16)" />
+                <stop offset="100%" stop-color="rgba(0, 18, 64, 0)" />
+              </linearGradient>
+            </defs>
+            <polygon id="vgCreaseAoPoly" points="0,0 0,0 0,0" fill="url(#vgCreaseAoGrad)" clip-path="url(#vgRevealClip)" />
+          </svg>
+
+          <svg class="peel-svg peel-flap-svg" id="bentoFlapSvg" aria-hidden="true">
+            <defs>
+              <filter id="vgFlapShadow" x="-35%" y="-35%" width="170%" height="170%">
+                <feDropShadow dx="-8" dy="-6" stdDeviation="14" flood-color="#000000" flood-opacity="0.88" />
+              </filter>
+              <linearGradient id="vgFlapGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0d0d0d" />
+                <stop offset="16%" stop-color="#2c2c2c" />
+                <stop offset="48%" stop-color="#1e1e1e" />
+                <stop offset="100%" stop-color="#151515" />
+              </linearGradient>
+            </defs>
+            <polygon
+              id="vgFlapPoly"
+              points="0,0 0,0 0,0"
+              fill="url(#vgFlapGrad)"
+              stroke="rgba(255, 255, 255, 0.08)"
+              stroke-width="1"
+              stroke-linejoin="round"
+              filter="url(#vgFlapShadow)"
+            />
+            <line
+              id="vgCreaseHighlight"
+              x1="0" y1="0" x2="0" y2="0"
+              stroke="rgba(255, 255, 255, 0.12)"
+              stroke-width="1"
+            />
+          </svg>
+
+          <div class="bento-copy">
+            <h3 class="bento-title">Windows Engine</h3>
+            <p class="bento-desc">Monitors dual-hop ping, prioritizes games and streams, and restores settings on recovery.</p>
+          </div>
+        </article>
+
+        <!-- CARD 2: AUTO-BOOST FLOW (STAGGERED CHAT STACK) -->
+        <article
+          class="bento-card bento-agents"
+          id="bentoAgentsCard"
+          tabindex="0"
+          aria-label="Auto-Boost Flow: Detects poor links and redirects bandwidth automatically"
+        >
+          <div class="chat-stage" aria-hidden="true">
+            <div class="chat-row is-user">
+              <div class="chat-bubble">
+                <span class="mention">@monitor</span> Ping 112ms · Jitter 34ms · Gateway 3ms
+              </div>
+            </div>
+
+            <div class="chat-row is-agent">
+              <div class="chat-avatar-spacer"></div>
+              <div class="chat-bubble">
+                Upstream lag detected (2/2 poor streak). Engaging Gaming Boost.
+              </div>
+            </div>
+
+            <div class="chat-row is-agent">
+              <div class="chat-avatar">
+                <img src="/assets/images/app-icon.webp" alt="" width="16" height="16" />
+              </div>
+              <div class="chat-bubble">
+                Blocked OneDrive &amp; BITS. Prioritized cs2.exe on DSCP 46.
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-copy">
+            <h3 class="bento-title">Auto-Boost Flow</h3>
+            <p class="bento-desc">Hysteresis streaks trigger boost only on real drops and restore once stable.</p>
+          </div>
+        </article>
+
+        <!-- CARD 3: REVERSIBLE ISOLATION (3D POD MATRIX + SPOTLIGHT) -->
+        <article
+          class="bento-card bento-sandbox"
+          id="bentoSandboxCard"
+          tabindex="0"
+          aria-label="Reversible Isolation: Snapshots Windows rules and restores every change on exit"
+        >
+          <div class="sandbox-viewport" aria-hidden="true">
+            <div class="sandbox-spotlight" id="bentoSpotlight"></div>
+            <div class="sandbox-grid-wrap">
+              <div class="sandbox-grid" id="bentoSandboxGrid"></div>
+            </div>
+          </div>
+
+          <div class="sandbox-text-scrim" aria-hidden="true"></div>
+
+          <div class="bento-copy">
+            <h3 class="bento-title">Reversible Isolation</h3>
+            <p class="bento-desc">Snapshots Firewall, TCP, DNS, and services—leaving zero permanent edits behind.</p>
+          </div>
+        </article>
       </div>
     </div>
   </section>

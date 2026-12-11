@@ -737,3 +737,273 @@ setInterval(() => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refresh();
 });
+
+/* --------------------------------------------------------------------------
+   Animation 5: Interactive Bento Grid (Paper-Peel Spring + 3D Pod Spotlight)
+   - Exact 90° geometric paper-fold math with ResizeObserver & zero-div guards.
+   - Supports desktop hover, keyboard focus, and mobile/iPad tap toggle.
+   - Disables 42-tile bounding-box spotlight loop on perf-lite / touch devices.
+   -------------------------------------------------------------------------- */
+(() => {
+  const backendsCard = document.getElementById("bentoBackendsCard");
+  const blueprintLayer = document.getElementById("bentoBlueprintLayer");
+  const peelAoSvg = document.getElementById("bentoAoSvg");
+  const peelFlapSvg = document.getElementById("bentoFlapSvg");
+  const revealClipPoly = document.getElementById("vgRevealClipPoly");
+  const creaseAoPoly = document.getElementById("vgCreaseAoPoly");
+  const creaseAoGrad = document.getElementById("vgCreaseAoGrad");
+  const flapPoly = document.getElementById("vgFlapPoly");
+  const flapGrad = document.getElementById("vgFlapGrad");
+  const creaseHighlight = document.getElementById("vgCreaseHighlight");
+
+  if (
+    backendsCard &&
+    blueprintLayer &&
+    peelAoSvg &&
+    peelFlapSvg &&
+    revealClipPoly &&
+    creaseAoPoly &&
+    creaseAoGrad &&
+    flapPoly &&
+    flapGrad &&
+    creaseHighlight
+  ) {
+    const peelState = {
+      p: 0,
+      v: 0,
+      target: 0,
+      pinned: false,
+      w: 0,
+      h: 0,
+      rafId: null,
+      lastTime: 0
+    };
+
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    function renderPeel(p) {
+      const W = peelState.w;
+      const H = peelState.h;
+      if (W <= 0 || H <= 0) return;
+
+      const dx = W * lerp(0.145, 0.54, p);
+      const dy = H * lerp(0.165, 0.89, p);
+
+      const Bx = W - dx;
+      const By = H;
+      const Rx = W;
+      const Ry = H - dy;
+
+      const denom = Math.max(1, dx * dx + dy * dy);
+      const uPrime = (2 * dx * dy * dy) / denom;
+      const vPrime = (2 * dx * dx * dy) / denom;
+
+      const Cx = W - uPrime;
+      const Cy = H - vPrime;
+
+      blueprintLayer.style.clipPath =
+        `polygon(${Bx.toFixed(2)}px ${By.toFixed(2)}px, ${Rx.toFixed(2)}px ${Ry.toFixed(2)}px, ${W.toFixed(2)}px ${H.toFixed(2)}px)`;
+
+      const revealPoints = `${Bx.toFixed(2)},${By.toFixed(2)} ${Rx.toFixed(2)},${Ry.toFixed(2)} ${W.toFixed(2)},${H.toFixed(2)}`;
+      revealClipPoly.setAttribute("points", revealPoints);
+      creaseAoPoly.setAttribute("points", revealPoints);
+
+      const Mx = (Bx + Rx) * 0.5;
+      const My = (By + Ry) * 0.5;
+      const aoDepth = Math.min(dx, dy) * 0.42;
+      const len = Math.hypot(W - Mx, H - My) || 1;
+      const nx = (W - Mx) / len;
+      const ny = (H - My) / len;
+
+      creaseAoGrad.setAttribute("x1", Mx.toFixed(2));
+      creaseAoGrad.setAttribute("y1", My.toFixed(2));
+      creaseAoGrad.setAttribute("x2", (Mx + nx * aoDepth).toFixed(2));
+      creaseAoGrad.setAttribute("y2", (My + ny * aoDepth).toFixed(2));
+
+      const flapPoints = `${Bx.toFixed(2)},${By.toFixed(2)} ${Rx.toFixed(2)},${Ry.toFixed(2)} ${Cx.toFixed(2)},${Cy.toFixed(2)}`;
+      flapPoly.setAttribute("points", flapPoints);
+
+      flapGrad.setAttribute("x1", Mx.toFixed(2));
+      flapGrad.setAttribute("y1", My.toFixed(2));
+      flapGrad.setAttribute("x2", Cx.toFixed(2));
+      flapGrad.setAttribute("y2", Cy.toFixed(2));
+
+      creaseHighlight.setAttribute("x1", Bx.toFixed(2));
+      creaseHighlight.setAttribute("y1", By.toFixed(2));
+      creaseHighlight.setAttribute("x2", Rx.toFixed(2));
+      creaseHighlight.setAttribute("y2", Ry.toFixed(2));
+    }
+
+    function measureBackends() {
+      const rect = backendsCard.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      peelState.w = rect.width;
+      peelState.h = rect.height;
+      peelAoSvg.setAttribute("viewBox", `0 0 ${peelState.w} ${peelState.h}`);
+      peelFlapSvg.setAttribute("viewBox", `0 0 ${peelState.w} ${peelState.h}`);
+      renderPeel(peelState.p);
+    }
+
+    function tickPeel(now) {
+      if (!peelState.lastTime) peelState.lastTime = now;
+      const dt = Math.min((now - peelState.lastTime) / 1000, 0.05);
+      peelState.lastTime = now;
+
+      const opening = peelState.target > peelState.p;
+      const stiffness = opening ? 230 : 295;
+      const damping = opening ? 27 : 31;
+
+      const force = -stiffness * (peelState.p - peelState.target) - damping * peelState.v;
+      peelState.v += force * dt;
+      peelState.p += peelState.v * dt;
+
+      if (peelState.p < 0) {
+        peelState.p = 0;
+        peelState.v = 0;
+      }
+      if (peelState.p > 1.005) peelState.p = 1.005;
+
+      renderPeel(peelState.p);
+
+      const settled =
+        Math.abs(peelState.target - peelState.p) < 0.0008 &&
+        Math.abs(peelState.v) < 0.0008;
+
+      if (settled) {
+        peelState.p = peelState.target;
+        peelState.v = 0;
+        renderPeel(peelState.p);
+        peelState.rafId = null;
+        peelState.lastTime = 0;
+      } else {
+        peelState.rafId = requestAnimationFrame(tickPeel);
+      }
+    }
+
+    function setPeelTarget(val) {
+      measureBackends();
+      peelState.target = val;
+      backendsCard.classList.toggle("is-active", val > 0.5);
+      if (calmMotion) {
+        peelState.p = val;
+        peelState.v = 0;
+        renderPeel(val);
+        return;
+      }
+      if (!peelState.rafId) {
+        peelState.lastTime = 0;
+        peelState.rafId = requestAnimationFrame(tickPeel);
+      }
+    }
+
+    if (!isCoarsePointer) {
+      backendsCard.addEventListener("pointerenter", () => setPeelTarget(1));
+      backendsCard.addEventListener("pointerleave", () => {
+        if (!peelState.pinned) setPeelTarget(0);
+      });
+    }
+    backendsCard.addEventListener("focus", () => setPeelTarget(1));
+    backendsCard.addEventListener("blur", () => {
+      peelState.pinned = false;
+      setPeelTarget(0);
+    });
+    backendsCard.addEventListener("click", () => {
+      peelState.pinned = !peelState.pinned;
+      setPeelTarget(peelState.pinned ? 1 : 0);
+    });
+
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(measureBackends).observe(backendsCard);
+    }
+    measureBackends();
+  }
+
+  // Agents & Sandbox mobile/keyboard tap toggles + Sandbox 3D Pod Matrix
+  const agentsCard = document.getElementById("bentoAgentsCard");
+  if (agentsCard) {
+    agentsCard.addEventListener("click", () => {
+      if (isCoarsePointer) agentsCard.classList.toggle("is-active");
+    });
+  }
+
+  const sandboxCard = document.getElementById("bentoSandboxCard");
+  const sandboxGrid = document.getElementById("bentoSandboxGrid");
+  const sandboxSpotlight = document.getElementById("bentoSpotlight");
+
+  if (sandboxCard && sandboxGrid) {
+    const COLS = 7;
+    const ROWS = 6;
+    const HERO_COL = 3;
+    const HERO_ROW = 3;
+    const tiles = [];
+
+    for (let r = 0; r < ROWS; r += 1) {
+      for (let c = 0; c < COLS; c += 1) {
+        const tile = document.createElement("div");
+        tile.className = "sandbox-tile";
+        if (r === HERO_ROW && c === HERO_COL) {
+          tile.classList.add("is-hero");
+          tile.innerHTML = `
+            <div class="hero-frame">
+              <span class="hero-bracket hb-tl"></span>
+              <span class="hero-bracket hb-tr"></span>
+              <span class="hero-bracket hb-bl"></span>
+              <span class="hero-bracket hb-br"></span>
+              <svg class="hero-glyph" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.5 4.2L4.8 6L2.5 7.8" />
+                <path d="M6.3 7.8H9.5" />
+              </svg>
+            </div>
+          `;
+        }
+        sandboxGrid.appendChild(tile);
+        tiles.push(tile);
+      }
+    }
+
+    sandboxCard.addEventListener("click", () => {
+      if (isCoarsePointer) sandboxCard.classList.toggle("is-active");
+    });
+
+    if (!calmMotion && !isPerfLite && !isCoarsePointer && sandboxSpotlight) {
+      let spotRaf = null;
+      let lastEvt = null;
+
+      function applySpotlight() {
+        spotRaf = null;
+        if (!lastEvt) return;
+        const rect = sandboxCard.getBoundingClientRect();
+        const x = lastEvt.clientX - rect.left;
+        const y = lastEvt.clientY - rect.top;
+        sandboxSpotlight.style.setProperty("--mx", `${x}px`);
+        sandboxSpotlight.style.setProperty("--my", `${y}px`);
+
+        const radius = 175;
+        for (let i = 0; i < tiles.length; i += 1) {
+          const tr = tiles[i].getBoundingClientRect();
+          const cx = tr.left + tr.width * 0.5;
+          const cy = tr.top + tr.height * 0.5;
+          const dist = Math.hypot(lastEvt.clientX - cx, lastEvt.clientY - cy);
+          const glow = Math.max(0, 1 - dist / radius);
+          tiles[i].style.setProperty("--glow", (glow * glow).toFixed(3));
+        }
+      }
+
+      sandboxCard.addEventListener(
+        "pointermove",
+        (e) => {
+          lastEvt = e;
+          if (!spotRaf) spotRaf = requestAnimationFrame(applySpotlight);
+        },
+        { passive: true }
+      );
+
+      sandboxCard.addEventListener("pointerleave", () => {
+        lastEvt = null;
+        for (let i = 0; i < tiles.length; i += 1) {
+          tiles[i].style.setProperty("--glow", "0");
+        }
+      });
+    }
+  }
+})();

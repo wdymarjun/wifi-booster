@@ -909,3 +909,447 @@ html.perf-lite .bg-photo {
   .btn, .btn.sm { min-height: 42px; }
   .toggle-item input[type="checkbox"] { width: 22px; height: 22px; }
 }
+
+/* ==========================================================================
+   Section 4B: Interactive Bento Architecture (How It Works)
+   - Blends Vercel Bento spec (paper-peel Backends, staggered Agents, 3D Matrix)
+   - Responsive from 320px mobile -> iPad -> Mac, with perf-lite safety
+   ========================================================================== */
+.bento-section {
+  --bento-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bento-grid {
+  width: 100%;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 268px 282px;
+  gap: 16px;
+}
+
+.bento-card {
+  position: relative;
+  background: #030303;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 320ms var(--bento-ease);
+  outline: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+.bento-card:hover,
+.bento-card:focus-visible,
+.bento-card.is-active {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.bento-copy {
+  position: absolute;
+  left: 28px;
+  bottom: 26px;
+  z-index: 6;
+  pointer-events: none;
+  max-width: min(310px, calc(100% - 56px));
+}
+
+.bento-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: #ededed;
+}
+
+.bento-desc {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.48;
+  color: #888888;
+  letter-spacing: -0.005em;
+}
+
+/* --- Card 1: Windows Engine (Geometric Page-Peel Blueprint) --- */
+.bento-backends {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  background: #000000;
+}
+
+.blueprint-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+    linear-gradient(145deg, #0076ff 0%, #0058e6 100%);
+  background-size: 44px 44px, 44px 44px, 100% 100%;
+  background-position: -1px -1px, -1px -1px, 0 0;
+  pointer-events: none;
+}
+
+.blueprint-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 82% 76%,
+    rgba(120, 200, 255, 0.18) 0%,
+    rgba(0, 70, 200, 0.12) 60%,
+    rgba(0, 30, 120, 0.25) 100%
+  );
+  pointer-events: none;
+}
+
+.service-pill {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px 9px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.service-pill svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0.92;
+  flex-shrink: 0;
+}
+
+/* Right-anchored diagonal stagger prevents clipping on narrow phones */
+.pill-daemon  { top: 47%; right: clamp(18px, 6%, 34px); }
+.pill-queue   { top: 63%; right: clamp(46px, 13%, 82px); }
+.pill-backend { top: 79%; right: clamp(78px, 21%, 134px); }
+
+.peel-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.peel-ao-svg   { z-index: 4; }
+.peel-flap-svg { z-index: 5; }
+
+html.perf-lite #vgFlapPoly { filter: none; }
+
+/* --- Card 2: Auto-Boost Flow (Staggered Bubbles) --- */
+.bento-agents {
+  grid-column: 2;
+  grid-row: 1;
+  background:
+    radial-gradient(circle at 80% 25%, rgba(255, 255, 255, 0.025), transparent 60%),
+    #020202;
+}
+
+.chat-stage {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  width: min(315px, calc(100% - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  pointer-events: none;
+}
+
+.chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  transition: transform 360ms var(--bento-ease), opacity 360ms var(--bento-ease);
+}
+
+.chat-row.is-user  { justify-content: flex-end; }
+.chat-row.is-agent { justify-content: flex-start; }
+.chat-avatar-spacer { width: 24px; flex-shrink: 0; }
+
+.chat-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: transform 360ms var(--bento-ease), border-color 360ms var(--bento-ease);
+}
+
+.chat-avatar img { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; }
+
+.chat-bubble {
+  padding: 8px 12px;
+  border-radius: 11px;
+  font-size: 12px;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  color: #d8d8d8;
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  transition: border-color 360ms var(--bento-ease), background-color 360ms var(--bento-ease), color 360ms var(--bento-ease);
+}
+
+.chat-row.is-user .chat-bubble {
+  background: #141414;
+  color: #ededed;
+  max-width: 235px;
+}
+
+.chat-row.is-agent .chat-bubble {
+  background: #090909;
+  max-width: 270px;
+}
+
+.mention { color: #ffffff; font-weight: 500; }
+
+.bento-agents .chat-row:nth-child(1) { transition-delay: 0ms; }
+.bento-agents .chat-row:nth-child(2) { transition-delay: 50ms; }
+.bento-agents .chat-row:nth-child(3) { transition-delay: 100ms; }
+
+.bento-agents:hover .chat-row:nth-child(1),
+.bento-agents.is-active .chat-row:nth-child(1) { transform: translateY(-5px); }
+.bento-agents:hover .chat-row:nth-child(2),
+.bento-agents.is-active .chat-row:nth-child(2) { transform: translateY(-4px); }
+.bento-agents:hover .chat-row:nth-child(3),
+.bento-agents.is-active .chat-row:nth-child(3) { transform: translateY(-2px); }
+
+.bento-agents:hover .chat-bubble,
+.bento-agents.is-active .chat-bubble {
+  border-color: rgba(255, 255, 255, 0.22);
+  background-color: #141414;
+  color: #f5f5f7;
+}
+.bento-agents:hover .chat-row.is-user .chat-bubble,
+.bento-agents.is-active .chat-row.is-user .chat-bubble {
+  background-color: #191919;
+  border-color: rgba(255, 255, 255, 0.26);
+}
+.bento-agents:hover .chat-avatar,
+.bento-agents.is-active .chat-avatar {
+  transform: scale(1.07);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+/* --- Card 3: Reversible Isolation (3D Pod Matrix + Spotlight) --- */
+.bento-sandbox {
+  grid-column: 2;
+  grid-row: 2;
+  background: #020202;
+}
+
+.sandbox-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    ellipse 72% 84% at 72% 48%,
+    rgba(0, 0, 0, 1) 24%,
+    rgba(0, 0, 0, 0.55) 58%,
+    rgba(0, 0, 0, 0) 94%
+  );
+  mask-image: radial-gradient(
+    ellipse 72% 84% at 72% 48%,
+    rgba(0, 0, 0, 1) 24%,
+    rgba(0, 0, 0, 0.55) 58%,
+    rgba(0, 0, 0, 0) 94%
+  );
+}
+
+.sandbox-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 320ms var(--bento-ease);
+  background: radial-gradient(
+    210px circle at var(--mx, 72%) var(--my, 50%),
+    rgba(255, 255, 255, 0.085),
+    rgba(255, 255, 255, 0.02) 45%,
+    transparent 75%
+  );
+}
+
+.bento-sandbox:hover .sandbox-spotlight,
+.bento-sandbox.is-active .sandbox-spotlight { opacity: 1; }
+
+.sandbox-grid-wrap {
+  position: absolute;
+  top: -42px;
+  right: -30px;
+  width: 470px;
+  height: 390px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 780px;
+}
+
+.sandbox-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 56px);
+  grid-template-rows: repeat(6, 56px);
+  gap: 8px;
+  transform: rotateX(18deg) rotateY(-9deg) rotateZ(-8deg);
+  transform-style: preserve-3d;
+  transition: transform 460ms var(--bento-ease);
+}
+
+.bento-sandbox:hover .sandbox-grid,
+.bento-sandbox.is-active .sandbox-grid {
+  transform: rotateX(15deg) rotateY(-7deg) rotateZ(-7deg) scale(1.02);
+}
+
+.sandbox-tile {
+  position: relative;
+  border-radius: 8px;
+  background: #080808;
+  border: 1px solid rgba(255, 255, 255, calc(0.065 + var(--glow, 0) * 0.22));
+  box-shadow:
+    inset 0 0 0 3px #040404,
+    inset 0 0 0 4px rgba(255, 255, 255, calc(0.035 + var(--glow, 0) * 0.12));
+  transition: transform 260ms var(--bento-ease), border-color 220ms ease;
+}
+
+.sandbox-tile::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, calc(0.025 + var(--glow, 0) * 0.08));
+}
+
+.sandbox-tile.is-hero {
+  z-index: 4;
+  background: #0c0c0c;
+  border-color: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateZ(6px);
+  transition: transform 360ms var(--bento-ease), border-color 360ms var(--bento-ease), background-color 360ms var(--bento-ease);
+}
+.sandbox-tile.is-hero::before { display: none; }
+
+.bento-sandbox:hover .sandbox-tile.is-hero,
+.bento-sandbox.is-active .sandbox-tile.is-hero {
+  transform: translateZ(16px) scale(1.08);
+  background: #141414;
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.hero-frame {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-bracket {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-color: rgba(255, 255, 255, 0.72);
+  border-style: solid;
+  border-width: 0;
+  transition: transform 320ms var(--bento-ease), border-color 320ms var(--bento-ease);
+}
+
+.hb-tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 2px; }
+.hb-tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 2px; }
+.hb-bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 2px; }
+.hb-br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 2px; }
+
+.bento-sandbox:hover .hb-tl, .bento-sandbox.is-active .hb-tl { transform: translate(-2px, -2px); border-color: #ffffff; }
+.bento-sandbox:hover .hb-tr, .bento-sandbox.is-active .hb-tr { transform: translate(2px, -2px); border-color: #ffffff; }
+.bento-sandbox:hover .hb-bl, .bento-sandbox.is-active .hb-bl { transform: translate(-2px, 2px); border-color: #ffffff; }
+.bento-sandbox:hover .hb-br, .bento-sandbox.is-active .hb-br { transform: translate(2px, 2px); border-color: #ffffff; }
+
+.hero-glyph {
+  color: rgba(255, 255, 255, 0.85);
+  transition: transform 320ms var(--bento-ease), color 320ms var(--bento-ease);
+}
+.bento-sandbox:hover .hero-glyph,
+.bento-sandbox.is-active .hero-glyph { color: #ffffff; transform: scale(1.08); }
+
+.sandbox-text-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    22deg,
+    #000000 18%,
+    rgba(0, 0, 0, 0.88) 40%,
+    rgba(0, 0, 0, 0) 70%
+  );
+}
+
+/* Tablet / iPad & Mobile Bento Stack (< 880px) */
+@media (max-width: 880px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+  .bento-backends { grid-column: 1; grid-row: 1; min-height: 430px; }
+  .bento-agents   { grid-column: 1; grid-row: 2; min-height: 300px; }
+  .bento-sandbox  { grid-column: 1; grid-row: 3; min-height: 270px; }
+}
+
+/* Narrow Mobile Phones (<= 560px): prevent chat bubbles from overlapping copy */
+@media (max-width: 560px) {
+  .bento-backends { min-height: 390px; }
+  .bento-agents {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+  .bento-agents .chat-stage {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: 100%;
+    padding: 20px 20px 8px;
+  }
+  .bento-agents .bento-copy {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    max-width: 100%;
+    padding: 18px 20px 22px;
+  }
+  .bento-copy {
+    left: 20px;
+    bottom: 20px;
+    max-width: calc(100% - 40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-card,
+  .bento-card *,
+  .bento-card *::before {
+    transition-duration: 0.01ms !important;
+  }
+}
