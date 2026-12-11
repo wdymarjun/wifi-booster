@@ -1,0 +1,108 @@
+{
+  "mode": "normal",
+  "aggressiveness": "balanced",
+  "dashboard_host": "127.0.0.1",
+  "dashboard_port": 8765,
+  "wifi_interface": "Wi-Fi",
+  "probe_targets": [
+    "1.1.1.1",
+    "8.8.8.8"
+  ],
+  "dns_preset": "auto_keep",
+  "custom_dns_servers": [
+    "1.1.1.1",
+    "1.0.0.1"
+  ],
+  "thresholds": {
+    "ping_bad_ms": 85.0,
+    "ping_good_ms": 55.0,
+    "jitter_bad_ms": 25.0,
+    "packet_loss_bad_pct": 3.0,
+    "wifi_signal_bad_pct": 45,
+    "bad_streak_to_boost": 2,
+    "good_streak_to_restore": 4,
+    "check_interval_sec": 3.0
+  },
+  "boost_options": {
+    "pause_windows_updates": true,
+    "firewall_block_hogs": true,
+    "qos_dscp_priority": true,
+    "disable_wifi_background_scan": true,
+    "max_wifi_performance_power": true,
+    "adjust_process_priority": true,
+    "unlock_multimedia_throttling": true,
+    "tcp_low_latency_tuning": true,
+    "tcp_anti_bufferbloat_autotune": false,
+    "switch_fast_dns": false
+  },
+  "gaming_apps": [
+    "VALORANT-Win64-Shipping.exe",
+    "cs2.exe",
+    "dota2.exe",
+    "League of Legends.exe",
+    "FortniteClient-Win64-Shipping.exe",
+    "r5apex.exe",
+    "Overwatch.exe",
+    "RocketLeague.exe",
+    "GTA5.exe",
+    "eldenring.exe",
+    "Minecraft.exe",
+    "javaw.exe",
+    "RobloxPlayerBeta.exe",
+    "HD-Player.exe",
+    "PUBG.exe",
+    "TslGame.exe",
+    "cod.exe"
+  ],
+  "video_apps": [
+    "zoom.exe",
+    "Teams.exe",
+    "ms-teams.exe",
+    "Discord.exe",
+    "obs64.exe",
+    "vlc.exe",
+    "mpv.exe",
+    "potplayermini64.exe"
+  ],
+  "browser_apps": [
+    "chrome.exe",
+    "msedge.exe",
+    "firefox.exe",
+    "brave.exe",
+    "opera.exe"
+  ],
+  "background_hogs": [
+    "OneDrive.exe",
+    "Dropbox.exe",
+    "GoogleDriveFS.exe",
+    "Creative Cloud.exe",
+    "AdobeIPCBroker.exe",
+    "qbittorrent.exe",
+    "utorrent.exe",
+    "Transmission-Qt.exe",
+    "GoogleUpdate.exe",
+    "msedgeupdate.exe",
+    "BraveUpdate.exe",
+    "PhoneExperienceHost.exe",
+    "WidgetService.exe",
+    "Widgets.exe",
+    "Microsoft.SharePoint.exe"
+  ],
+  "whitelist_apps": [
+    "steam.exe",
+    "RiotClientServices.exe",
+    "vgc.exe",
+    "vgtray.exe",
+    "EpicGamesLauncher.exe",
+    "svchost.exe",
+    "System",
+    "lsass.exe",
+    "services.exe",
+    "wininit.exe",
+    "csrss.exe",
+    "MsMpEng.exe",
+    "python.exe",
+    "pythonw.exe"
+  ],
+  "manual_blocked_apps": []
+}

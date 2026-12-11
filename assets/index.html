@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wi-Fi Boost Guard — Adaptive Network Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span id="navDot" class="status-dot"></span>
+        <span>Wi-Fi Boost Guard</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#highlights">Highlights</a>
+        <a href="#signal">Signal</a>
+        <a href="#telemetry">Telemetry</a>
+        <a href="#controls">Controls</a>
+        <a href="#sockets">Sockets</a>
+        <a href="#dns">DNS</a>
+      </nav>
+      <div class="nav-actions">
+        <span id="navBoost" class="pill">BOOST: STANDBY</span>
+        <span id="navAdmin" class="pill accent">Admin</span>
+        <button class="btn sm" onclick="restoreAll()">Restore</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="adminBanner" class="admin-note">
+    Running without Administrator privileges. Launch <strong>Start-WiFiBoost.bat</strong> as Administrator to enable Windows Firewall blocking, QoS DSCP, Wi-Fi scan lock, TCP tuning, and DNS override.
+  </div>
+
+  <!-- 1. HERO WITH AMBIENT BLURRED BACKGROUND + FOREGROUND STUDIO MEDIA -->
+  <section id="top" class="hero has-bg">
+    <div class="bg-stage" aria-hidden="true">
+      <div class="bg-stage-inner">
+        <img class="bg-photo" src="/assets/images/bg-telemetry.webp" alt="" />
+      </div>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <div class="container">
+      <p class="eyebrow">Adaptive Windows Network Engine</p>
+      <h1 class="display">Your Wi-Fi. Reclaimed.</h1>
+      <p class="hero-sub">
+        Detects unstable latency in real time and channels every packet toward your game or stream.
+      </p>
+      <div class="hero-telemetry">
+        <span id="heroQuality" class="pill accent">Link: Checking</span>
+        <span id="heroBottleneck" class="pill">Diagnosing hops</span>
+        <span id="heroProfile" class="pill">Target: Auto</span>
+      </div>
+    </div>
+    <div class="hero-media-wrap reveal-media">
+      <img class="hero-media" src="/assets/images/hero-network.webp" alt="Minimalist dark optical waveguide representing prioritized Wi-Fi bandwidth" />
+    </div>
+  </section>
+
+  <!-- 2. HIGHLIGHTS (Horizontal Scroll-Snap Gallery) -->
+  <section id="highlights">
+    <div class="section-head reveal">
+      <p class="eyebrow">Highlights</p>
+      <h2 class="headline">Four layers of zero-compromise control.</h2>
+    </div>
+
+    <div class="gallery">
+      <article class="gallery-card">
+        <img src="/assets/images/card-gaming.webp" loading="lazy" alt="Single electric-blue packet beam representing low-latency gaming traffic" />
+        <div class="gallery-body">
+          <p class="eyebrow">Gaming Priority</p>
+          <h3 class="title">DSCP 46 fast lane for competitive matches.</h3>
+          <p class="muted-copy">
+            <strong>Auto-detects active games</strong> and raises process priority while locking periodic Wi-Fi roaming scans that cause ping spikes.
+          </p>
+          <div><button class="btn sm" onclick="setMode('gaming')">Engage Gaming Boost</button></div>
+        </div>
+      </article>
+
+      <article class="gallery-card">
+        <img src="/assets/images/card-video.webp" loading="lazy" alt="Precision optical lens with smooth harmonic blue ring for video streaming" />
+        <div class="gallery-body">
+          <p class="eyebrow">Video &amp; Calls</p>
+          <h3 class="title">Smooth streams without background jitter.</h3>
+          <p class="muted-copy">
+            <strong>Keeps calls, OBS, and foreground browsers</strong> ahead of silent cloud syncs with Assured Forwarding DSCP 34 tagging.
+          </p>
+          <div><button class="btn sm" onclick="setMode('video')">Engage Video Boost</button></div>
+        </div>
+      </article>
+
+      <article class="gallery-card">
+        <img src="/assets/images/card-lockdown.webp" loading="lazy" alt="Architectural obsidian louvers filtering scattered noise into one clean beam" />
+        <div class="gallery-body">
+          <p class="eyebrow">Strict Lockdown</p>
+          <h3 class="title">Silence background hogs in one click.</h3>
+          <p class="muted-copy">
+            <strong>Temporary Windows Firewall rules</strong> pause updaters, torrents, and non-whitelisted apps whenever your link drops—then cleanly restore.
+          </p>
+          <div><button class="btn sm" onclick="setAggressiveness('strict')">Enable Strict Lockdown</button></div>
+        </div>
+      </article>
+
+      <article class="gallery-card">
+        <img src="/assets/images/bg-telemetry.webp" loading="lazy" alt="Optical fiber light filaments representing dual-hop network diagnostics" />
+        <div class="gallery-body">
+          <p class="eyebrow">Dual-Hop Probe</p>
+          <h3 class="title">Separate Wi-Fi lag from ISP drops.</h3>
+          <p class="muted-copy">
+            <strong>Parallel router and internet pings</strong> pinpoint whether latency starts inside your room or upstream at your provider.
+          </p>
+          <div><a href="#telemetry" class="btn sm">Inspect Telemetry</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. PINNED SIGNAL STORY -->
+  <section id="signal" class="pin">
+    <img class="pin-media" src="/assets/images/pinned-signal.webp" loading="lazy" alt="Macro dark aluminum RF waveguide catching subtle blue rim light" />
+    <div class="pin-copy">
+      <p class="reveal">Every background sync steals your ping.</p>
+      <p class="reveal">Dual-hop probes separate router congestion from ISP lag.</p>
+      <p class="reveal">Reversible down to the last socket.</p>
+    </div>
+  </section>
+
+  <!-- 4. WORD-BY-WORD INTRO + STAT CALLOUTS -->
+  <section class="narrative">
+    <div class="text-col">
+      <p class="eyebrow reveal">Live Diagnostics</p>
+      <p class="light">
+        When bandwidth drops on a shared wireless link, background updaters and cloud drives compete with every frame you play or stream. Wi-Fi Boost Guard watches your router hop and internet latency every few seconds, clears congestion automatically, and restores Windows cleanly the moment stability returns.
+      </p>
+
+      <div class="stats-grid reveal">
+        <div class="stat-card">
+          <p class="eyebrow">Internet Ping</p>
+          <div id="statPing" class="stat-num">--<sup>1</sup></div>
+          <p id="statPingSub" class="muted-copy" style="font-size:0.875rem;margin:0;">Waiting for telemetry sample</p>
+        </div>
+        <div class="stat-card">
+          <p class="eyebrow">Router Hop</p>
+          <div id="statGw" class="stat-num">--<sup>2</sup></div>
+          <p id="statGwSub" class="muted-copy" style="font-size:0.875rem;margin:0;">Default gateway probe</p>
+        </div>
+        <div class="stat-card">
+          <p class="eyebrow">Wi-Fi Link</p>
+          <div id="statWifi" class="stat-num">--<sup>3</sup></div>
+          <p id="statWifiSub" class="muted-copy" style="font-size:0.875rem;margin:0;">Signal &amp; throughput</p>
+        </div>
+      </div>
+
+      <div class="footnotes">
+        <span><sup>1</sup> ICMP RTT to Cloudflare / Google DNS probe targets.</span>
+        <span><sup>2</sup> Local Wi-Fi hop RTT to default gateway router.</span>
+        <span><sup>3</sup> Live adapter signal &amp; byte rate via netsh / psutil.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. LIVE TELEMETRY & COMMAND DECK (WITH BLURRED OPTICAL BACKDROP) -->
+  <section id="telemetry" class="has-bg">
+    <div class="bg-stage" aria-hidden="true">
+      <div class="bg-stage-inner">
+        <img class="bg-photo" src="/assets/images/bg-telemetry.webp" loading="lazy" alt="" />
+      </div>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <div class="container">
+      <div class="reveal" style="margin-bottom:2.5rem;">
+        <p class="eyebrow">Command Deck</p>
+        <h2 class="headline">Direct every packet from one surface.</h2>
+      </div>
+
+      <div class="surface-card reveal" style="margin-bottom:var(--gap);">
+        <p class="eyebrow">Operating Mode &amp; Aggressiveness</p>
+        <div class="control-row">
+          <button id="btnAuto" class="btn" onclick="setMode('auto')">Auto Detect</button>
+          <button id="btnGaming" class="btn" onclick="setMode('gaming')">Force Gaming</button>
+          <button id="btnVideo" class="btn" onclick="setMode('video')">Force Video</button>
+          <button id="btnNormal" class="btn" onclick="setMode('normal')">Normal</button>
+        </div>
+        <div class="control-row">
+          <button id="agGentle" class="btn sm" onclick="setAggressiveness('gentle')">Gentle</button>
+          <button id="agBalanced" class="btn sm" onclick="setAggressiveness('balanced')">Balanced</button>
+          <button id="agStrict" class="btn sm" onclick="setAggressiveness('strict')">Strict Lockdown</button>
+          <button id="btnSpeed" class="btn sm" onclick="runSpeedCheck()">Run Speed + Bufferbloat</button>
+          <button class="btn sm" onclick="flushDns()">Flush DNS</button>
+          <button class="btn sm" onclick="restoreAll()">Emergency Restore</button>
+        </div>
+        <p id="speedOut" class="muted-copy" style="margin-top:1rem;font-size:0.9rem;">Run Speed + Bufferbloat to grade idle vs. loaded latency.</p>
+      </div>
+
+      <div class="deck-grid">
+        <div class="surface-card reveal">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;">
+            <p class="eyebrow" style="margin:0;">Dual-Hop Latency History</p>
+            <span id="statsLine" style="font-size:0.78rem;color:var(--muted);">min -- · avg -- · p95 -- · max --</span>
+          </div>
+          <div class="chart-box">
+            <svg id="pingChart" class="spark" viewBox="0 0 640 180" preserveAspectRatio="none"></svg>
+          </div>
+          <p class="muted-copy" style="font-size:0.78rem;margin:0.5rem 0 0;">Blue: Internet RTT · Muted: Local Router Hop</p>
+        </div>
+
+        <div class="surface-card reveal">
+          <p class="eyebrow">Active Windows Controls</p>
+          <div class="table-scroll">
+            <table>
+              <tbody>
+                <tr><td>Prioritized Apps</td><td id="bPrioritized">None</td></tr>
+                <tr><td>Firewall Blocked</td><td id="bBlocked">None</td></tr>
+                <tr><td>Paused Services</td><td id="bServices">Normal</td></tr>
+                <tr><td>Wi-Fi Radio</td><td id="bWifiTweaks">Default</td></tr>
+                <tr><td>Stack &amp; DNS</td><td id="bStackTweaks">Default</td></tr>
+                <tr><td>Session</td><td id="bSession">0 boosts</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. WINDOWS SUBSYSTEM MATRIX & THRESHOLDS (WITH BLURRED KERNEL SILICON BACKDROP) -->
+  <section id="controls" class="has-bg">
+    <div class="bg-stage" aria-hidden="true">
+      <div class="bg-stage-inner">
+        <img class="bg-photo" src="/assets/images/bg-kernel.webp" loading="lazy" alt="" />
+      </div>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <div class="container">
+      <div class="reveal" style="margin-bottom:2.5rem;">
+        <p class="eyebrow">System Tuning</p>
+        <h2 class="headline">Ten reversible Windows subsystems.</h2>
+      </div>
+
+      <div class="surface-card reveal" style="margin-bottom:var(--gap);">
+        <p class="eyebrow">Boost Subsystems</p>
+        <div id="toggleGrid" class="toggle-grid"></div>
+      </div>
+
+      <div class="surface-card reveal">
+        <p class="eyebrow">Auto-Boost Thresholds &amp; Hysteresis</p>
+        <div class="form-grid">
+          <div class="field"><label for="tPingBad">Bad Ping (ms)</label><input id="tPingBad" type="number" step="5" /></div>
+          <div class="field"><label for="tPingGood">Good Ping (ms)</label><input id="tPingGood" type="number" step="5" /></div>
+          <div class="field"><label for="tJitterBad">Bad Jitter (ms)</label><input id="tJitterBad" type="number" step="5" /></div>
+          <div class="field"><label for="tLossBad">Bad Loss (%)</label><input id="tLossBad" type="number" step="1" /></div>
+          <div class="field"><label for="tSignalBad">Low Wi-Fi (%)</label><input id="tSignalBad" type="number" step="5" /></div>
+          <div class="field"><label for="tInterval">Interval (s)</label><input id="tInterval" type="number" step="0.5" min="1.5" /></div>
+          <div class="field"><label for="tBadStreak">Bad Streak</label><input id="tBadStreak" type="number" step="1" min="1" /></div>
+          <div class="field"><label for="tGoodStreak">Good Streak</label><input id="tGoodStreak" type="number" step="1" min="1" /></div>
+        </div>
+        <div class="control-row">
+          <button class="btn primary sm" onclick="saveThresholds()">Save Thresholds</button>
+          <span id="saveMsg" style="font-size:0.85rem;color:var(--accent);"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. LIVE SOCKETS & APP RULES (WITH BLURRED OBSIDIAN PRISM BACKDROP) -->
+  <section id="sockets" class="has-bg">
+    <div class="bg-stage" aria-hidden="true">
+      <div class="bg-stage-inner">
+        <img class="bg-photo" src="/assets/images/bg-sockets.webp" loading="lazy" alt="" />
+      </div>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <div class="container">
+      <div class="reveal" style="margin-bottom:2.5rem;">
+        <p class="eyebrow">Live Socket Inspector</p>
+        <h2 class="headline">See every app touching your adapter.</h2>
+      </div>
+
+      <div class="surface-card reveal" style="margin-bottom:var(--gap);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+          <span id="fgInfo" class="muted-copy" style="font-size:0.9rem;">Active foreground window: --</span>
+          <div class="add-row" style="margin-top:0;">
+            <input id="customAppName" placeholder="e.g. valheim.exe" />
+            <select id="customAppList">
+              <option value="gaming_apps">Add to Gaming</option>
+              <option value="video_apps">Add to Video</option>
+              <option value="background_hogs">Add to Hogs</option>
+              <option value="whitelist_apps">Add to Whitelist</option>
+            </select>
+            <button class="btn sm" onclick="addCustomApp()">Add App</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Process</th><th>Role</th><th>Sockets</th><th>Status</th><th>Quick Action</th></tr></thead>
+            <tbody id="appsTable"><tr><td colspan="5" style="color:var(--muted)">Scanning...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="deck-grid reveal">
+        <div class="surface-card"><p class="eyebrow">Gaming Apps</p><div id="chipsGaming" class="chips"></div></div>
+        <div class="surface-card"><p class="eyebrow">Video / Call Apps</p><div id="chipsVideo" class="chips"></div></div>
+        <div class="surface-card"><p class="eyebrow">Background Hogs</p><div id="chipsHogs" class="chips"></div></div>
+        <div class="surface-card"><p class="eyebrow">Protected Whitelist</p><div id="chipsWhitelist" class="chips"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. DNS BENCHMARK & ACTIVITY LOG (WITH BLURRED HORIZON RING BACKDROP) -->
+  <section id="dns" class="has-bg">
+    <div class="bg-stage" aria-hidden="true">
+      <div class="bg-stage-inner">
+        <img class="bg-photo" src="/assets/images/bg-dns.webp" loading="lazy" alt="" />
+      </div>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <div class="container">
+      <div class="reveal" style="margin-bottom:2.5rem;">
+        <p class="eyebrow">DNS &amp; Telemetry Log</p>
+        <h2 class="headline">Faster name resolution on demand.</h2>
+      </div>
+
+      <div class="deck-grid">
+        <div class="surface-card reveal">
+          <p class="eyebrow">Smart DNS Failover</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="dnsPreset">DNS Preset</label>
+              <select id="dnsPreset">
+                <option value="auto_keep">Keep Router / DHCP DNS</option>
+                <option value="cloudflare">Cloudflare (1.1.1.1)</option>
+                <option value="google">Google (8.8.8.8)</option>
+                <option value="quad9">Quad9 (9.9.9.9)</option>
+                <option value="opendns">OpenDNS (208.67.222.222)</option>
+                <option value="custom">Custom Servers</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dnsCustom">Custom DNS</label>
+              <input id="dnsCustom" placeholder="1.1.1.1, 1.0.0.1" />
+            </div>
+          </div>
+          <div class="control-row">
+            <button class="btn sm" onclick="saveDns(false)">Save Preference</button>
+            <button class="btn primary sm" onclick="saveDns(true)">Apply DNS Now</button>
+            <button class="btn sm" onclick="restoreDns()">Restore Original</button>
+          </div>
+        </div>
+
+        <div class="surface-card reveal">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+            <p class="eyebrow" style="margin:0;">UDP DNS Benchmark</p>
+            <button id="btnDnsBench" class="btn sm" onclick="runDnsBenchmark()">Run DNS Benchmark</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Provider</th><th>IP</th><th>Response</th><th>Action</th></tr></thead>
+              <tbody id="dnsTable"><tr><td colspan="4" style="color:var(--muted)">Click Run DNS Benchmark to compare resolvers.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card reveal" style="margin-top:var(--gap);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <p class="eyebrow" style="margin:0;">Activity Log</p>
+          <a href="/api/export.csv" class="btn sm">Download Telemetry CSV</a>
+        </div>
+        <div id="logBox" class="log-box">Waiting for telemetry...</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Wi-Fi Boost Guard — Local Windows Network Prioritizer. All system tweaks are reversible.
+  </footer>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
